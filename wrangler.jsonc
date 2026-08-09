@@ -1,0 +1,12 @@
+{
+  // Le dice a Wrangler que esto es un proyecto de Cloudflare Pages
+  // (sitio estático en dist/ + Pages Functions en functions/), no un
+  // Worker con SSR. Sin este archivo, el deploy automático detectaba el
+  // proyecto como "Worker" y trataba de instalar solo el adaptador
+  // @astrojs/cloudflare (SSR) con "astro add cloudflare" — cosa que no
+  // pedimos y que además chocó con un bug de Cloudflare (compatibility_date
+  // de "hoy" más nuevo que el que soporta el binario del runtime ese día).
+  "name": "aos-vim",
+  "compatibility_date": "2026-07-01",
+  "pages_build_output_dir": "dist"
+}
