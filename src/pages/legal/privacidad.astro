@@ -1,0 +1,93 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import BorradorAviso from '../../components/BorradorAviso.astro';
+---
+
+<BaseLayout
+  title="Política de privacidad"
+  description="Cómo AoS ViM trata los datos personales de quienes usan este sitio y contactan a la firma."
+  path="/legal/privacidad"
+>
+  <PageHero eyebrow="Legal · Borrador" titulo="Política de privacidad" />
+
+  <section class="section">
+    <div class="container">
+      <BorradorAviso />
+      <div class="legal-prose">
+        <p>
+          Última actualización: pendiente de fecha de publicación. AoS ViM — Consultorías
+          Técnicas de Ingeniería y Seguridad Industrial (RUC 0603440660001), con domicilio en
+          Riobamba, Ecuador, es responsable del tratamiento de los datos personales recogidos a
+          través de <a href="https://aosvim.com">aosvim.com</a>.
+        </p>
+
+        <section>
+          <h2>1. Datos que recogemos</h2>
+          <p>A través del formulario de contacto y diagnóstico recogemos:</p>
+          <ul>
+            <li>Nombre y apellido</li>
+            <li>Razón social de la empresa</li>
+            <li>Número de teléfono</li>
+            <li>Correo electrónico</li>
+            <li>Sector de actividad</li>
+            <li>La descripción que nos entregues de tu situación actual de SST</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>2. Base legal y finalidad</h2>
+          <p>
+            Tratamos estos datos con tu consentimiento expreso, otorgado al marcar la casilla del
+            formulario, con la única finalidad de responder tu solicitud de diagnóstico y, si lo
+            autorizas, contactarte comercialmente. No usamos tus datos para ningún otro fin.
+          </p>
+        </section>
+
+        <section>
+          <h2>3. Conservación</h2>
+          <p>
+            Conservamos los datos del formulario mientras exista una relación comercial o hasta
+            que solicites su eliminación, lo que ocurra primero.
+          </p>
+        </section>
+
+        <section>
+          <h2>4. Encargados y terceros</h2>
+          <p>
+            El envío del formulario pasa por un proveedor de verificación antibot (Cloudflare
+            Turnstile) y, si corresponde, por un proveedor de entrega de correo transaccional.
+            No vendemos ni cedemos tus datos a terceros con fines comerciales ajenos a AoS ViM.
+          </p>
+        </section>
+
+        <section>
+          <h2>5. Tus derechos</h2>
+          <p>
+            Conforme a la Ley Orgánica de Protección de Datos Personales del Ecuador, puedes
+            ejercer tus derechos de acceso, rectificación, cancelación y oposición (derechos ARCO)
+            escribiendo a <a href="mailto:aosvim@outlook.com">aosvim@outlook.com</a>. Ver también
+            <a href="/legal/derechos">Derechos ARCO</a>.
+          </p>
+        </section>
+
+        <section>
+          <h2>6. Seguridad</h2>
+          <p>
+            Este sitio se sirve bajo HTTPS y aplica cabeceras de seguridad estrictas. El
+            formulario incluye validación en servidor, límite de solicitudes por IP y un campo
+            trampa contra envíos automatizados.
+          </p>
+        </section>
+
+        <section>
+          <h2>7. Contacto</h2>
+          <p>
+            Para cualquier consulta sobre esta política: 03 500 1835 ·
+            <a href="mailto:aosvim@outlook.com">aosvim@outlook.com</a>.
+          </p>
+        </section>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

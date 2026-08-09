@@ -1,0 +1,67 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import BorradorAviso from '../../components/BorradorAviso.astro';
+---
+
+<BaseLayout
+  title="Derechos ARCO"
+  description="Cómo ejercer tus derechos de acceso, rectificación, cancelación y oposición sobre tus datos personales ante AoS ViM."
+  path="/legal/derechos"
+>
+  <PageHero eyebrow="Legal · Borrador" titulo="Derechos ARCO" />
+
+  <section class="section">
+    <div class="container">
+      <BorradorAviso />
+      <div class="legal-prose">
+        <p>
+          Conforme a la Ley Orgánica de Protección de Datos Personales del Ecuador (LOPDP),
+          tienes derecho a acceder, rectificar, cancelar y oponerte al tratamiento de tus datos
+          personales por parte de AoS ViM (RUC 0603440660001).
+        </p>
+
+        <section>
+          <h2>1. Acceso</h2>
+          <p>Puedes solicitar una copia de los datos personales que tenemos sobre ti.</p>
+        </section>
+
+        <section>
+          <h2>2. Rectificación</h2>
+          <p>Puedes pedir que corrijamos datos inexactos o incompletos.</p>
+        </section>
+
+        <section>
+          <h2>3. Cancelación</h2>
+          <p>
+            Puedes solicitar la eliminación de tus datos cuando ya no sean necesarios para la
+            finalidad con la que los recogimos, salvo obligación legal de conservarlos.
+          </p>
+        </section>
+
+        <section>
+          <h2>4. Oposición</h2>
+          <p>Puedes oponerte en cualquier momento a que usemos tus datos con fines comerciales.</p>
+        </section>
+
+        <section>
+          <h2>5. Cómo ejercerlos</h2>
+          <p>
+            Escríbenos a <a href="mailto:aosvim@outlook.com">aosvim@outlook.com</a> o llama al
+            03 500 1835, indicando el derecho que quieres ejercer y un medio de contacto para
+            responderte. Verificaremos tu identidad antes de procesar la solicitud y
+            responderemos dentro del plazo que establece la LOPDP.
+          </p>
+        </section>
+
+        <section>
+          <h2>6. Autoridad de control</h2>
+          <p>
+            Si consideras que no hemos atendido tu solicitud correctamente, puedes acudir a la
+            Superintendencia de Protección de Datos Personales del Ecuador.
+          </p>
+        </section>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

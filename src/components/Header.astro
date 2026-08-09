@@ -1,0 +1,222 @@
+---
+const navItems = [
+  { href: '/servicios', label: 'Servicios' },
+  { href: '/paquetes', label: 'Paquetes' },
+  { href: '/nosotros', label: 'Nosotros' },
+];
+const currentPath = Astro.url.pathname;
+---
+
+<header class="site-header">
+  <div class="site-header__bar container">
+    <div class="site-header__left">
+      <a href="/" class="site-header__brand" aria-label="AoS ViM, inicio">
+        <img src="/logos/aosvim-logo-negativo.svg" alt="AoS ViM" width="38" height="38" />
+      </a>
+      <nav class="site-header__nav" aria-label="Principal">
+        <ul>
+          {
+            navItems.map((item) => (
+              <li>
+                <a href={item.href} aria-current={currentPath === item.href ? 'page' : undefined}>
+                  {item.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+    </div>
+    <div class="site-header__right">
+      <a class="site-header__phone" href="tel:+593988355632">
+        <span class="site-header__dot" aria-hidden="true"></span>
+        09 8835 5632
+      </a>
+      <a href="/contacto" class="btn btn-primary site-header__cta">Diagnóstico sin costo</a>
+      <details class="site-header__toggle-wrap">
+        <summary class="site-header__toggle" aria-label="Abrir menú">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M3 6h18M3 12h18M3 18h18" />
+          </svg>
+        </summary>
+        <nav class="site-header__mobile" aria-label="Menú móvil">
+          <ul>
+            {
+              navItems.map((item) => (
+                <li>
+                  <a href={item.href}>{item.label}</a>
+                </li>
+              ))
+            }
+            <li><a href="/contacto">Contacto</a></li>
+          </ul>
+        </nav>
+      </details>
+    </div>
+  </div>
+</header>
+
+<script>
+  // Cierra el menú móvil (elemento <details>) al navegar o al hacer clic afuera.
+  const wrap = document.querySelector('.site-header__toggle-wrap');
+  if (wrap instanceof HTMLDetailsElement) {
+    document.addEventListener('click', (event) => {
+      if (wrap.open && !wrap.contains(event.target as Node)) {
+        wrap.open = false;
+      }
+    });
+    wrap.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', () => {
+        wrap.open = false;
+      });
+    });
+  }
+</script>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(14, 14, 14, 0.94);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .site-header__bar {
+    height: 76px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+  }
+
+  .site-header__left {
+    display: flex;
+    align-items: center;
+    gap: 44px;
+    min-width: 0;
+  }
+
+  .site-header__brand {
+    display: flex;
+    align-items: center;
+    flex: none;
+  }
+
+  .site-header__brand img {
+    height: 30px;
+    width: auto;
+  }
+
+  .site-header__nav ul {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+  }
+
+  .site-header__nav a {
+    font-size: 15px;
+    font-weight: 500;
+    color: #c9c9c9;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .site-header__nav a:hover,
+  .site-header__nav a[aria-current='page'] {
+    color: var(--color-text);
+  }
+
+  .site-header__right {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+
+  .site-header__phone {
+    display: none;
+    align-items: center;
+    gap: 9px;
+    font-family: var(--font-mono);
+    font-size: 14px;
+    color: var(--color-text-dim);
+  }
+
+  .site-header__dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 0;
+    background: var(--color-accent);
+  }
+
+  .site-header__cta {
+    display: none;
+    padding: 13px 22px;
+    font-size: 15px;
+  }
+
+  .site-header__toggle-wrap {
+    position: relative;
+  }
+
+  .site-header__toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    color: var(--color-text);
+    border: 1px solid var(--color-border-strong);
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .site-header__toggle::-webkit-details-marker {
+    display: none;
+  }
+
+  .site-header__mobile {
+    position: absolute;
+    top: calc(100% + 1px);
+    right: 0;
+    width: max(260px, 70vw);
+    border: 1px solid var(--color-border);
+    background: var(--color-surface-2);
+  }
+
+  .site-header__mobile ul {
+    display: flex;
+    flex-direction: column;
+    padding: 8px var(--container-pad) 16px;
+  }
+
+  .site-header__mobile a {
+    display: flex;
+    align-items: center;
+    min-height: 48px;
+    font-size: 16px;
+    font-weight: 500;
+    color: #c9c9c9;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  @media (min-width: 780px) {
+    .site-header__phone {
+      display: flex;
+    }
+    .site-header__cta {
+      display: inline-flex;
+    }
+    .site-header__toggle-wrap {
+      display: none;
+    }
+  }
+
+  @media (max-width: 779px) {
+    .site-header__nav {
+      display: none;
+    }
+  }
+</style>

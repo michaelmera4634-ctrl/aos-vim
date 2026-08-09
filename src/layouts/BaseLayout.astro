@@ -1,0 +1,71 @@
+---
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import '../styles/fonts.css';
+import '../styles/tokens.css';
+
+interface Props {
+  title: string;
+  description: string;
+  /** Ruta canónica relativa, ej. "/servicios" */
+  path?: string;
+  noindex?: boolean;
+}
+
+const { title, description, path = '', noindex = false } = Astro.props;
+const canonical = new URL(path, Astro.site);
+const ogImage = new URL('/logos/aosvim-simbolo-principal.svg', Astro.site);
+---
+
+<!doctype html>
+<html lang="es-EC">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title} · AoS ViM</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicons/aosvim-favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicons/aosvim-favicon-96.png" />
+    <link rel="apple-touch-icon" sizes="192x192" href="/favicons/aosvim-favicon-192.png" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="AoS ViM" />
+    <meta property="og:title" content={`${title} · AoS ViM`} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:locale" content="es_EC" />
+    <meta property="og:url" content={canonical} />
+    <meta name="twitter:card" content="summary" />
+
+    <meta name="theme-color" content="#0e0e0e" />
+  </head>
+  <body>
+    <a class="skip-link" href="#contenido">Saltar al contenido</a>
+    <Header />
+    <main id="contenido">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>
+
+<style is:global>
+  .skip-link {
+    position: absolute;
+    left: 12px;
+    top: -60px;
+    z-index: 100;
+    background: var(--color-accent);
+    color: var(--color-bg);
+    font-weight: 700;
+    padding: 12px 20px;
+    transition: top var(--transition-fast);
+  }
+
+  .skip-link:focus {
+    top: 12px;
+  }
+</style>

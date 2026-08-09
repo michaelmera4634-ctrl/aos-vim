@@ -1,0 +1,325 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+
+// Clave pública de Turnstile — se inyecta en build. Ver README para configurarla.
+const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY ?? '';
+---
+
+<BaseLayout
+  title="Contacto"
+  description="Solicita un diagnóstico legal de seguridad y salud en el trabajo sin costo. Respondemos en menos de 24 horas hábiles."
+  path="/contacto"
+>
+  <PageHero
+    eyebrow="Diagnóstico sin costo"
+    titulo="Revisamos el estado real de tu sistema"
+    lede="Una llamada de treinta minutos y una revisión documental. Te decimos qué falta y qué te expone, aunque decidas no contratarnos."
+  />
+
+  <section class="section contacto">
+    <div class="container contacto__grid">
+      <div class="contacto__info">
+        <dl class="contacto__list">
+          <div>
+            <dt class="label">Teléfono</dt>
+            <dd><a href="tel:+593985001835">03 500 1835</a></dd>
+          </div>
+          <div>
+            <dt class="label">Celular</dt>
+            <dd>
+              <a href="tel:+593988355632">09 8835 5632</a> ·
+              <a href="tel:+593983339818">09 8333 9818</a> ·
+              <a href="tel:+593996009252">09 9600 9252</a>
+            </dd>
+          </div>
+          <div>
+            <dt class="label">Correo</dt>
+            <dd><a href="mailto:aosvim@outlook.com">aosvim@outlook.com</a></dd>
+          </div>
+          <div>
+            <dt class="label">Oficina</dt>
+            <dd>Riobamba · cobertura nacional</dd>
+          </div>
+          <div>
+            <dt class="label">RUC</dt>
+            <dd>0603440660001</dd>
+          </div>
+        </dl>
+        <p class="contacto__nota">
+          Respondemos en menos de 24 horas hábiles. Tus datos se usan únicamente para contactarte
+          sobre este diagnóstico, conforme a nuestra
+          <a href="/legal/privacidad">Política de privacidad</a>.
+        </p>
+      </div>
+
+      <form
+        id="form-diagnostico"
+        class="card contacto__form"
+        method="post"
+        action="/api/contacto"
+        novalidate
+      >
+        <div class="contacto__row">
+          <div class="campo">
+            <label for="nombre">Nombre y apellido</label>
+            <input id="nombre" name="nombre" type="text" autocomplete="name" required minlength="3" maxlength="120" />
+          </div>
+          <div class="campo">
+            <label for="empresa">Razón social</label>
+            <input id="empresa" name="empresa" type="text" autocomplete="organization" required minlength="2" maxlength="160" />
+          </div>
+        </div>
+        <div class="contacto__row">
+          <div class="campo">
+            <label for="telefono">Teléfono</label>
+            <input id="telefono" name="telefono" type="tel" autocomplete="tel" required minlength="7" maxlength="20" />
+          </div>
+          <div class="campo">
+            <label for="sector">Sector</label>
+            <select id="sector" name="sector" required>
+              <option value="">Seleccionar…</option>
+              <option>Construcción</option>
+              <option>Minería</option>
+              <option>Petróleo</option>
+              <option>Producción industrial</option>
+              <option>Servicios</option>
+              <option>Otro</option>
+            </select>
+          </div>
+        </div>
+        <div class="campo">
+          <label for="correo">Correo</label>
+          <input id="correo" name="correo" type="email" autocomplete="email" required maxlength="160" />
+        </div>
+        <div class="campo">
+          <label for="mensaje">Situación actual</label>
+          <textarea id="mensaje" name="mensaje" rows="4" required minlength="10" maxlength="2000"
+            placeholder="Cuéntanos brevemente en qué estado está tu SGSST"></textarea>
+        </div>
+
+        <!-- Campo trampa: invisible para personas, visible para bots que autocompletan formularios. -->
+        <div class="campo campo--trampa" aria-hidden="true">
+          <label for="sitio-web">No completar este campo</label>
+          <input id="sitio-web" name="sitio-web" type="text" tabindex="-1" autocomplete="off" />
+        </div>
+
+        {
+          turnstileSiteKey && (
+            <div class="cf-turnstile" data-sitekey={turnstileSiteKey} data-theme="dark" />
+          )
+        }
+
+        <label class="consentimiento">
+          <input type="checkbox" name="consentimiento" required />
+          <span>
+            Autorizo el tratamiento de mis datos personales para ser contactado con fines
+            comerciales, conforme a la <a href="/legal/privacidad">Política de Privacidad</a> y a
+            la Ley Orgánica de Protección de Datos Personales del Ecuador.
+          </span>
+        </label>
+
+        <button type="submit" class="btn btn-primary btn-block">Solicitar diagnóstico</button>
+        <p class="contacto__respuesta" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </section>
+</BaseLayout>
+
+{
+  turnstileSiteKey && (
+    <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer />
+  )
+}
+
+<script>
+  const form = document.getElementById('form-diagnostico');
+  if (form instanceof HTMLFormElement) {
+    const status = form.querySelector('.contacto__respuesta');
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const submitBtn = form.querySelector('button[type="submit"]');
+      if (submitBtn instanceof HTMLButtonElement) submitBtn.disabled = true;
+      if (status) {
+        status.textContent = 'Enviando…';
+        status.className = 'contacto__respuesta';
+      }
+      try {
+        const res = await fetch(form.action, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(Object.fromEntries(new FormData(form))),
+        });
+        const data = (await res.json().catch(() => ({}))) as { mensaje?: string };
+        if (res.ok) {
+          form.reset();
+          if (status) {
+            status.textContent = data.mensaje ?? 'Solicitud recibida. Te contactamos en menos de 24 horas hábiles.';
+            status.className = 'contacto__respuesta contacto__respuesta--ok';
+          }
+        } else {
+          if (status) {
+            status.textContent = data.mensaje ?? 'No se pudo enviar la solicitud. Intenta de nuevo o escríbenos a aosvim@outlook.com.';
+            status.className = 'contacto__respuesta contacto__respuesta--error';
+          }
+        }
+      } catch {
+        if (status) {
+          status.textContent = 'No se pudo enviar la solicitud. Revisa tu conexión e intenta de nuevo.';
+          status.className = 'contacto__respuesta contacto__respuesta--error';
+        }
+      } finally {
+        if (submitBtn instanceof HTMLButtonElement) submitBtn.disabled = false;
+      }
+    });
+  }
+</script>
+
+<style>
+  .contacto__grid {
+    display: grid;
+    gap: 44px;
+  }
+
+  .contacto__info {
+    display: flex;
+    flex-direction: column;
+    gap: 26px;
+  }
+
+  .contacto__list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .contacto__list dt {
+    margin-bottom: 4px;
+  }
+
+  .contacto__list dd {
+    margin: 0;
+    font-size: 17px;
+    color: var(--color-text);
+  }
+
+  .contacto__list a {
+    color: var(--color-text);
+  }
+
+  .contacto__list a:hover {
+    color: var(--color-accent);
+  }
+
+  .contacto__nota {
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--color-text-dim);
+    border-top: 1px solid var(--color-border);
+    padding-top: 20px;
+  }
+
+  .contacto__form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    background: var(--color-surface);
+  }
+
+  .contacto__row {
+    display: grid;
+    gap: 18px;
+  }
+
+  @media (min-width: 560px) {
+    .contacto__row {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .campo {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .campo label {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    color: var(--color-text-dim);
+    text-transform: uppercase;
+  }
+
+  .campo input,
+  .campo select,
+  .campo textarea {
+    border: 1px solid var(--color-border-strong);
+    background: var(--color-bg);
+    padding: 14px 16px;
+    font-size: 16px;
+    color: var(--color-text);
+  }
+
+  .campo textarea {
+    resize: vertical;
+    min-height: 100px;
+  }
+
+  .campo--trampa {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .consentimiento {
+    display: flex;
+    gap: 13px;
+    align-items: flex-start;
+    padding-top: 2px;
+    cursor: pointer;
+  }
+
+  .consentimiento input {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    min-height: 0;
+    margin-top: 2px;
+    accent-color: var(--color-accent);
+  }
+
+  .consentimiento span a {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .consentimiento span {
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--color-text-muted);
+  }
+
+  .contacto__respuesta {
+    min-height: 20px;
+    font-size: 14px;
+    text-align: center;
+  }
+
+  .contacto__respuesta--ok {
+    color: #6fcf7c;
+  }
+
+  .contacto__respuesta--error {
+    color: #ff8a6a;
+  }
+
+  @media (min-width: 860px) {
+    .contacto__grid {
+      grid-template-columns: 1fr 1.2fr;
+    }
+  }
+</style>

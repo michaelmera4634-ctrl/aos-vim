@@ -1,0 +1,265 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+
+const lineas = [
+  {
+    id: 'sgsst',
+    numero: '3.1',
+    nombre: 'SGSST — implementación y administración',
+    resumen:
+      'Línea núcleo. Diseño, implementación y administración anual del Sistema de Gestión de Seguridad y Salud en el Trabajo.',
+    items: [
+      'Diseño e implementación del SGSST conforme al Decreto Ejecutivo 255',
+      'Matriz IPERC / IPER por proceso, puesto y actividad',
+      'Plan Integral de Prevención de Riesgos Laborales',
+      'Reglamento de Higiene y Seguridad',
+      'Administración anual del sistema',
+      'Acompañamiento técnico permanente en obra',
+      'Diagnóstico de riesgos por procesos productivos',
+    ],
+    aplicable: 'Obras civiles, plantas industriales, empresas de servicios, logística, comercio y operación administrativa.',
+  },
+  {
+    id: 'gestion-regulatoria',
+    numero: '3.2',
+    nombre: 'Gestión regulatoria y cumplimiento legal',
+    resumen: 'La interfaz técnica con el IESS, el MDT y la plataforma SUT, para que ningún plazo se pierda.',
+    items: [
+      'Registro, actualización y mantenimiento en plataforma SUT',
+      'Servicio de Monitor Externo de SST',
+      'Investigación de accidentes e incidentes laborales',
+      'Planes de emergencia y contingencia',
+      'Programas obligatorios de prevención',
+    ],
+  },
+  {
+    id: 'medicina-ocupacional',
+    numero: '3.3',
+    nombre: 'Medicina ocupacional',
+    resumen: 'Vigilancia de la salud del trabajador y respaldo médico-legal ante IESS y MDT.',
+    items: [
+      'Exámenes médicos ocupacionales: ingreso, periódicos, reintegro y retiro',
+      'Fichas médicas ocupacionales',
+      'Análisis de aptitud laboral por puesto',
+      'Coordinación con el SGSST y los riesgos identificados',
+    ],
+  },
+  {
+    id: 'riesgos-psicosociales',
+    numero: '3.4',
+    nombre: 'Riesgos psicosociales y clima organizacional',
+    resumen: 'Cumplimiento del acuerdo ministerial MDT-102, sobre prevención de acoso y violencia laboral.',
+    items: [
+      'Protocolo interno de prevención de acoso, violencia y discriminación',
+      'Evaluación de riesgos psicosociales',
+      'Registro oficial ante el MDT',
+      'Capacitación a directivos y trabajadores',
+    ],
+  },
+  {
+    id: 'alto-riesgo',
+    numero: '3.5',
+    nombre: 'Alto riesgo',
+    resumen: 'Procedimientos para las actividades donde un error se paga con una vida.',
+    items: [
+      'Trabajo en alturas',
+      'Espacios confinados',
+      'LOTO – LOTOTO (bloqueo y etiquetado)',
+      'Trabajos en caliente',
+      'Prevención contra incendios',
+    ],
+  },
+  {
+    id: 'higiene-industrial',
+    numero: '3.5',
+    nombre: 'Higiene industrial',
+    resumen: 'Control de los riesgos que no se ven a simple vista pero se acumulan en el cuerpo.',
+    items: [
+      'Ergonomía aplicada al puesto de trabajo',
+      'Mediciones de ruido, iluminación y vibraciones',
+      'Control de riesgos mecánicos, eléctricos, químicos y ergonómicos',
+    ],
+  },
+  {
+    id: 'ingenieria-aplicada',
+    numero: '3.6',
+    nombre: 'Ingeniería aplicada a la seguridad y productividad',
+    resumen: 'Un proceso mal diseñado es un riesgo operativo, económico y legal. Lo rediseñamos.',
+    items: [
+      'Reingeniería de procesos con enfoque preventivo',
+      'Rediseño de layouts industriales y administrativos',
+      'Estudios de métodos y tiempos',
+      'Optimización de procesos productivos y de servicios',
+    ],
+  },
+];
+
+const complementarios = [
+  {
+    nombre: 'Capacitación y acompañamiento técnico',
+    texto:
+      'Capacitación obligatoria en SST (Decreto 255): trabajo en alturas, espacios confinados, LOTO–LOTOTO, trabajos en caliente y cultura preventiva aplicada a la operación real.',
+  },
+  {
+    nombre: 'Automatización, control y servicios eléctricos',
+    texto:
+      'Servicio complementario bajo alcance técnico definido: automatización de procesos críticos, reducción de tareas inseguras mediante control y adecuaciones eléctricas industriales.',
+  },
+];
+---
+
+<BaseLayout
+  title="Servicios"
+  description="Siete líneas de seguridad industrial, salud ocupacional e ingeniería aplicada, administradas por un solo responsable técnico."
+  path="/servicios"
+>
+  <PageHero
+    eyebrow="Portafolio"
+    titulo="Un responsable técnico para todo el sistema"
+    lede="No vendemos documentos sueltos. Diseñamos sistemas que funcionan en campo, resisten auditorías y protegen contratos."
+  />
+
+  <section class="section">
+    <div class="container lineas__list">
+      {
+        lineas.map((l) => (
+          <article class="linea card" id={l.id}>
+            <div class="linea__head">
+              <span class="label">{l.numero}</span>
+              <h2 class="h3">{l.nombre}</h2>
+            </div>
+            <p class="linea__resumen">{l.resumen}</p>
+            <ul class="linea__items">
+              {l.items.map((it) => (
+                <li>
+                  <span class="linea__dot" aria-hidden="true" />
+                  {it}
+                </li>
+              ))}
+            </ul>
+            {l.aplicable && (
+              <p class="linea__aplicable">
+                <strong>Aplicable a:</strong> {l.aplicable}
+              </p>
+            )}
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="section section--alt">
+    <div class="container">
+      <div class="eyebrow">Servicios complementarios</div>
+      <h2 class="h2 complementarios__title">Bajo alcance técnico definido</h2>
+      <div class="grid grid--2 complementarios__grid">
+        {
+          complementarios.map((c) => (
+            <div class="card">
+              <h3 class="h3">{c.nombre}</h3>
+              <p class="linea__resumen">{c.texto}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section cta">
+    <div class="container cta__stack">
+      <h2 class="h2">¿Cuál línea aplica a tu operación?</h2>
+      <p class="lede">Te lo decimos en el diagnóstico, sin costo y sin compromiso.</p>
+      <div class="cta__actions">
+        <a href="/contacto" class="btn btn-primary">Solicitar diagnóstico</a>
+        <a href="/paquetes" class="btn btn-outline">Ver paquetes comerciales</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .lineas__list {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .linea {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    scroll-margin-top: 96px;
+  }
+
+  .linea__head {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+  }
+
+  .linea__resumen {
+    font-size: 16px;
+    line-height: 1.6;
+    color: var(--color-text-muted);
+    max-width: 720px;
+  }
+
+  .linea__items {
+    display: grid;
+    gap: 10px 24px;
+    grid-template-columns: 1fr;
+  }
+
+  @media (min-width: 700px) {
+    .linea__items {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  .linea__items li {
+    display: flex;
+    gap: 12px;
+    align-items: baseline;
+    font-size: 15px;
+    color: #c9c9c9;
+  }
+
+  .linea__dot {
+    width: 6px;
+    height: 6px;
+    flex: none;
+    margin-top: 6px;
+    background: var(--color-accent);
+  }
+
+  .linea__aplicable {
+    font-size: 14px;
+    color: var(--color-text-dim);
+    border-top: 1px solid var(--color-border);
+    padding-top: 14px;
+  }
+
+  .complementarios__title {
+    font-size: clamp(26px, 3vw, 36px);
+    margin-block: 18px 30px;
+  }
+
+  .complementarios__grid {
+    align-items: stretch;
+  }
+
+  .cta__stack {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    align-items: flex-start;
+    max-width: 640px;
+  }
+
+  .cta__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+</style>

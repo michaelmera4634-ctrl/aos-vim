@@ -1,0 +1,360 @@
+/*
+  Design tokens — AoS ViM
+  Fuente: Manual de identidad + referencia/home-referencia.dc.html
+*/
+
+:root {
+  /* Paleta de marca */
+  --color-accent: #f47c20;
+  --color-accent-hover: #ff9a4d;
+  --color-focus: #ffb37a;
+  --color-bg: #0e0e0e;
+  --color-surface: #111111;
+  --color-surface-2: #0b0b0b;
+  --color-border: #1e1e1e;
+  --color-border-strong: #2a2a2a;
+  --color-text: #ffffff;
+  --color-text-muted: #9a9a9a;
+  /* #777777 / #5c5c5c (paleta original del manual) no llegan a 4.5:1 sobre
+     el fondo más oscuro (#0b0b0b) en texto pequeño — se aclaran lo mínimo
+     necesario para pasar WCAG AA, verificado con el checker de contraste. */
+  --color-text-dim: #8a8a8a;
+  --color-text-faint: #7a7a7a;
+
+  /* Tipografía */
+  --font-display: 'Montserrat', system-ui, sans-serif;
+  --font-body: 'Roboto', system-ui, sans-serif;
+  --font-mono: 'Roboto Mono', ui-monospace, monospace;
+
+  /* Layout */
+  --container-max: 1280px;
+  --container-pad: clamp(20px, 5vw, 56px);
+  --section-pad-y: clamp(56px, 9vw, 110px);
+  --border-width: 1px;
+
+  /* Movimiento */
+  --transition-fast: 160ms ease;
+  --transition-base: 220ms ease;
+}
+
+/* -------------------------------------------------- */
+/* Reset                                               */
+/* -------------------------------------------------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-weight: 300;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+img,
+picture,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+figure {
+  margin: 0;
+}
+
+a {
+  color: var(--color-accent);
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+
+a:hover {
+  color: var(--color-accent-hover);
+}
+
+/* Un enlace dentro de un párrafo no puede depender solo del color para
+   distinguirse del texto que lo rodea (WCAG 1.4.1). */
+p a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+/* Cero radios de borde, cero sombras: regla dura de marca */
+* {
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+/* Foco visible por teclado, nunca lo quitamos */
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* -------------------------------------------------- */
+/* Utilidades de layout                                */
+/* -------------------------------------------------- */
+
+.container {
+  width: 100%;
+  max-width: var(--container-max);
+  margin-inline: auto;
+  padding-inline: var(--container-pad);
+}
+
+.section {
+  border-bottom: var(--border-width) solid var(--color-border);
+  padding-block: var(--section-pad-y);
+}
+
+.section--alt {
+  background: var(--color-surface-2);
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  letter-spacing: 0.24em;
+  color: var(--color-accent);
+  text-transform: uppercase;
+}
+
+.grid {
+  display: grid;
+  gap: 28px;
+}
+
+@media (min-width: 860px) {
+  /* minmax(0, …) evita que el ancho de columna dependa del contenido (así
+     no hay reflujo si una fuente llega después con métricas distintas). */
+  .grid--2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .grid--3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .grid--4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* -------------------------------------------------- */
+/* Botones                                             */
+/* -------------------------------------------------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font-weight: 700;
+  font-size: 16px;
+  padding: 16px 28px;
+  min-height: 44px;
+  min-width: 44px;
+  border: var(--border-width) solid transparent;
+  transition: background var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.btn-primary {
+  background: var(--color-accent);
+  color: var(--color-bg);
+}
+
+.btn-primary:hover {
+  background: var(--color-accent-hover);
+  color: var(--color-bg);
+}
+
+.btn-outline {
+  border-color: var(--color-border-strong);
+  color: var(--color-text);
+}
+
+.btn-outline:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.btn-block {
+  display: flex;
+  width: 100%;
+}
+
+/* -------------------------------------------------- */
+/* Tarjetas                                            */
+/* -------------------------------------------------- */
+
+.card {
+  border: var(--border-width) solid var(--color-border);
+  background: var(--color-bg);
+  padding: clamp(26px, 3vw, 38px);
+}
+
+/* -------------------------------------------------- */
+/* Tipografía fluida                                   */
+/* -------------------------------------------------- */
+
+.h1 {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(40px, 6vw, 82px);
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+  color: var(--color-text);
+}
+
+.h2 {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(30px, 4vw, 52px);
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+  color: var(--color-text);
+}
+
+.h3 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(20px, 2.4vw, 27px);
+  line-height: 1.15;
+  color: var(--color-text);
+}
+
+.lede {
+  font-weight: 300;
+  font-size: clamp(17px, 1.6vw, 21px);
+  line-height: 1.6;
+  color: var(--color-text-muted);
+}
+
+.stat {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(28px, 3vw, 38px);
+  letter-spacing: -0.02em;
+  line-height: 1;
+  color: var(--color-text);
+}
+
+.stat span {
+  color: var(--color-accent);
+}
+
+.label {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  color: var(--color-text-dim);
+  text-transform: uppercase;
+}
+
+/* Área táctil mínima 44×44 — se aplica por componente (nav, botones,
+   controles de formulario), no de forma ciega a todo <a>: un enlace de
+   texto dentro de un párrafo no debe inflarse a 44px de alto. */
+button,
+input,
+select,
+textarea {
+  min-height: 44px;
+}
+
+.tap-target {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
+}
+
+/* -------------------------------------------------- */
+/* Prosa legal                                         */
+/* -------------------------------------------------- */
+
+.legal-prose {
+  max-width: 760px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.legal-prose h2 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 22px;
+  color: var(--color-text);
+}
+
+.legal-prose p,
+.legal-prose li {
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--color-text-muted);
+}
+
+.legal-prose ul {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-left: 22px;
+  list-style: disc;
+}
+
+.legal-prose a {
+  color: var(--color-accent);
+}
+
+.legal-prose section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}

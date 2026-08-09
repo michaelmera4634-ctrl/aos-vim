@@ -1,0 +1,145 @@
+---
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container site-footer__grid">
+    <div class="site-footer__brand">
+      <img src="/logos/aosvim-logo-negativo.svg" alt="AoS ViM" width="40" height="40" />
+      <p>
+        Consultorías técnicas de ingeniería y seguridad industrial. Sistemas que funcionan en
+        campo, resisten auditorías y protegen contratos.
+      </p>
+    </div>
+    <nav aria-label="Servicios">
+      <div class="label">Servicios</div>
+      <ul>
+        <li><a href="/servicios#sgsst">SGSST</a></li>
+        <li><a href="/servicios#medicina-ocupacional">Medicina ocupacional</a></li>
+        <li><a href="/servicios#alto-riesgo">Alto riesgo</a></li>
+        <li><a href="/servicios#higiene-industrial">Higiene industrial</a></li>
+        <li><a href="/servicios#ingenieria-aplicada">Ingeniería aplicada</a></li>
+      </ul>
+    </nav>
+    <nav aria-label="Empresa">
+      <div class="label">Empresa</div>
+      <ul>
+        <li><a href="/nosotros">Quiénes somos</a></li>
+        <li><a href="/nosotros#metodo">Método de trabajo</a></li>
+        <li><a href="/paquetes">Paquetes</a></li>
+        <li><a href="/contacto">Contacto</a></li>
+      </ul>
+    </nav>
+    <div>
+      <div class="label">Contacto</div>
+      <p class="site-footer__contact">
+        03 500 1835<br />
+        09 8835 5632 · 09 8333 9818<br />
+        <a href="mailto:aosvim@outlook.com">aosvim@outlook.com</a><br />
+        Riobamba · Ecuador
+      </p>
+    </div>
+  </div>
+  <div class="container site-footer__bottom">
+    <div class="site-footer__legal-line">
+      © {year} AoS ViM · RUC 0603440660001 · Todos los derechos reservados
+    </div>
+    <div class="site-footer__legal-links">
+      <a href="/legal/privacidad">Política de privacidad</a>
+      <a href="/legal/terminos">Términos de uso</a>
+      <a href="/legal/cookies">Política de cookies</a>
+      <a href="/legal/derechos">Derechos ARCO</a>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    border-top: 1px solid var(--color-border);
+    background: var(--color-surface-2);
+  }
+
+  .site-footer__grid {
+    padding-block: 64px 30px;
+    display: grid;
+    gap: 40px;
+    grid-template-columns: 1fr;
+  }
+
+  .site-footer__brand {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .site-footer__brand p {
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--color-text-dim);
+    max-width: 320px;
+  }
+
+  .site-footer .label {
+    margin-bottom: 13px;
+  }
+
+  .site-footer nav ul {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .site-footer nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 38px;
+    font-size: 15px;
+    color: var(--color-text-muted);
+  }
+
+  .site-footer__contact {
+    font-size: 15px;
+    line-height: 1.8;
+    color: var(--color-text-muted);
+  }
+
+  .site-footer__contact a {
+    color: var(--color-text-muted);
+  }
+
+  .site-footer__bottom {
+    border-top: 1px solid var(--color-border);
+    padding-block: 24px 40px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+  }
+
+  .site-footer__legal-line {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--color-text-faint);
+  }
+
+  .site-footer__legal-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 26px;
+  }
+
+  .site-footer__legal-links a {
+    font-size: 13px;
+    color: var(--color-text-dim);
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+  }
+
+  @media (min-width: 860px) {
+    .site-footer__grid {
+      grid-template-columns: 1.4fr 1fr 1fr 1fr;
+    }
+  }
+</style>

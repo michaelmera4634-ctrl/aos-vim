@@ -1,0 +1,37 @@
+---
+interface Props {
+  eyebrow: string;
+  titulo: string;
+  lede?: string;
+}
+const { eyebrow, titulo, lede } = Astro.props;
+---
+
+<section class="page-hero section section--alt">
+  <div class="container page-hero__stack">
+    <div class="eyebrow">{eyebrow}</div>
+    <h1 class="h1 page-hero__title">{titulo}</h1>
+    {lede && <p class="lede page-hero__lede">{lede}</p>}
+  </div>
+</section>
+
+<style>
+  .page-hero {
+    padding-block: 70px 60px;
+  }
+
+  .page-hero__stack {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    max-width: 780px;
+  }
+
+  .page-hero__title {
+    font-size: clamp(34px, 5.4vw, 60px);
+  }
+
+  .page-hero__lede {
+    max-width: 620px;
+  }
+</style>

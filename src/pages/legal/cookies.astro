@@ -1,0 +1,68 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import BorradorAviso from '../../components/BorradorAviso.astro';
+---
+
+<BaseLayout
+  title="Política de cookies"
+  description="Qué cookies usa el sitio de AoS ViM y por qué."
+  path="/legal/cookies"
+>
+  <PageHero eyebrow="Legal · Borrador" titulo="Política de cookies" />
+
+  <section class="section">
+    <div class="container">
+      <BorradorAviso />
+      <div class="legal-prose">
+        <p>
+          Este sitio está diseñado para funcionar con la menor cantidad de cookies posible. No
+          usamos cookies de publicidad ni de seguimiento entre sitios.
+        </p>
+
+        <section>
+          <h2>1. Analítica sin cookies</h2>
+          <p>
+            La medición de visitas se realiza con una herramienta de analítica que no usa cookies
+            ni recoge datos personales identificables (tipo Plausible o Umami). No se genera un
+            perfil de navegación individual.
+          </p>
+        </section>
+
+        <section>
+          <h2>2. Verificación antibot (Turnstile)</h2>
+          <p>
+            El formulario de contacto usa Cloudflare Turnstile para distinguir personas de bots.
+            Este servicio puede establecer una cookie técnica de corta duración, estrictamente
+            necesaria para completar el envío del formulario, no para publicidad.
+          </p>
+        </section>
+
+        <section>
+          <h2>3. Cookies estrictamente necesarias</h2>
+          <p>
+            El sitio puede usar cookies técnicas propias, sin datos personales, para recordar
+            preferencias de accesibilidad (por ejemplo, si ya cerraste un aviso). Estas no
+            requieren consentimiento bajo la normativa vigente por ser estrictamente necesarias.
+          </p>
+        </section>
+
+        <section>
+          <h2>4. Cómo desactivarlas</h2>
+          <p>
+            Puedes bloquear o eliminar cookies desde la configuración de tu navegador. Bloquear
+            la cookie de Turnstile puede impedir el envío del formulario de contacto; en ese caso,
+            escríbenos directamente a <a href="mailto:aosvim@outlook.com">aosvim@outlook.com</a>.
+          </p>
+        </section>
+
+        <section>
+          <h2>5. Contacto</h2>
+          <p>
+            Para dudas sobre esta política: <a href="mailto:aosvim@outlook.com">aosvim@outlook.com</a>.
+          </p>
+        </section>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

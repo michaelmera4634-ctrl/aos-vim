@@ -1,0 +1,87 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import BorradorAviso from '../../components/BorradorAviso.astro';
+---
+
+<BaseLayout
+  title="Términos de uso"
+  description="Condiciones de uso del sitio web de AoS ViM."
+  path="/legal/terminos"
+>
+  <PageHero eyebrow="Legal · Borrador" titulo="Términos de uso" />
+
+  <section class="section">
+    <div class="container">
+      <BorradorAviso />
+      <div class="legal-prose">
+        <p>
+          Estos términos rigen el uso del sitio web <a href="https://aosvim.com">aosvim.com</a>,
+          operado por AoS ViM — Consultorías Técnicas de Ingeniería y Seguridad Industrial (RUC
+          0603440660001). Al usar este sitio aceptas estas condiciones.
+        </p>
+
+        <section>
+          <h2>1. Objeto del sitio</h2>
+          <p>
+            Este sitio presenta los servicios de consultoría técnica de AoS ViM y permite
+            solicitar un diagnóstico sin costo. No constituye asesoría legal ni técnica formal por
+            sí mismo: la información publicada tiene fines informativos y comerciales.
+          </p>
+        </section>
+
+        <section>
+          <h2>2. Propiedad intelectual</h2>
+          <p>
+            Los textos, la marca, el logotipo y las fotografías publicadas son propiedad de AoS
+            ViM o se usan con autorización. Su reproducción total o parcial sin permiso escrito
+            está prohibida.
+          </p>
+        </section>
+
+        <section>
+          <h2>3. Uso permitido</h2>
+          <p>
+            Te comprometes a no usar el sitio para fines ilícitos, no intentar vulnerar su
+            seguridad ni enviar información falsa a través del formulario de contacto.
+          </p>
+        </section>
+
+        <section>
+          <h2>4. Exactitud de la información</h2>
+          <p>
+            AoS ViM procura mantener actualizada la información publicada (cifras, normativa
+            ecuatoriana citada, paquetes comerciales), pero esta puede cambiar sin previo aviso.
+            Ante cualquier duda, confirma los detalles directamente con nuestro equipo antes de
+            tomar decisiones basadas en el sitio.
+          </p>
+        </section>
+
+        <section>
+          <h2>5. Enlaces externos</h2>
+          <p>
+            Este sitio no enlaza a servicios de terceros que reciban tus datos personales, salvo
+            el verificador antibot Turnstile de Cloudflare, necesario para el envío del
+            formulario.
+          </p>
+        </section>
+
+        <section>
+          <h2>6. Legislación aplicable</h2>
+          <p>
+            Estos términos se rigen por las leyes de la República del Ecuador. Cualquier
+            controversia se someterá a los jueces competentes de Riobamba, salvo que la ley
+            disponga otra cosa.
+          </p>
+        </section>
+
+        <section>
+          <h2>7. Contacto</h2>
+          <p>
+            03 500 1835 · <a href="mailto:aosvim@outlook.com">aosvim@outlook.com</a>
+          </p>
+        </section>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,1236 @@
+---
+import { createHash } from 'node:crypto';
+import { Image, getImage } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import equipoPhoto from '../assets/fotos/campo-ingeniero-planta.png';
+import heroPosterSrc from '../assets/fotos/campo-equipo-mina.png';
+
+// Póster del video: se optimiza a webp igual que el resto de fotos (el
+// archivo importado "en crudo" pesa ~2 MB y frenaba el LCP).
+const heroPoster = await getImage({ src: heroPosterSrc, width: 1600, format: 'webp' });
+
+const sectores = ['Construcción', 'Minería', 'Petróleo', 'Producción industrial', 'Servicios'];
+
+// Logos publicados con autorización confirmada por el cliente (AoS ViM).
+const clientes = [
+  { nombre: 'Acciona', logo: '/img/clientes/acciona.png' },
+  { nombre: 'Redpath Mining', logo: '/img/clientes/redpath.png' },
+  { nombre: 'EP Petroecuador', logo: '/img/clientes/petro.png' },
+  { nombre: 'Consorcio FAP', logo: '/img/clientes/fap.png' },
+  { nombre: 'Consorcio Cipreses', logo: '/img/clientes/cipres.png' },
+  { nombre: 'Apolo Consulting', logo: '/img/clientes/apolo.png' },
+  { nombre: 'Assistech', logo: '/img/clientes/assistech.png' },
+];
+
+// --- Encabezado animado del hero ---------------------------------------
+// El texto es el aprobado en referencia/home-referencia.dc.html — solo se
+// reconstruye carácter por carácter para la animación de entrada. Cada
+// <span> recibe una clase única (c0, c1…) con su propio transition-delay,
+// generado como CSS real (no como atributo style en línea) para no violar
+// la CSP del sitio (sin unsafe-inline).
+// Cada línea se agrupa por palabras (no por caracteres sueltos): así el
+// navegador puede seguir cortando línea entre palabras en pantallas
+// angostas. Dentro de cada palabra los caracteres van pegados, sin punto
+// de corte, para que no se separen a la mitad.
+// El HTML de cada palabra se arma como texto plano (no con .map() anidado
+// en el template) para no depender de cómo Astro colapsa los espacios en
+// blanco entre elementos hermanos: un simple salto de línea del código
+// fuente entre <span> vecinos puede colarse como un espacio real y romper
+// el ceñido entre letras. set:html abajo inserta este string tal cual.
+const escapeHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const heroLines = ['Tu obra no se detiene', 'por una inspección.'];
+let charCursor = 0;
+const heroRows = heroLines.map((line) =>
+  line.split(' ').map((word) => {
+    const html = [...word]
+      .map((ch) => `<span class="hero-v2__char c${charCursor++}" aria-hidden="true">${escapeHtml(ch)}</span>`)
+      .join('');
+    return { word, html };
+  }),
+);
+const HERO_START_DELAY = 200;
+const HERO_CHAR_STEP = 28;
+let heroDelayCss = '';
+for (let i = 0; i < charCursor; i++) {
+  heroDelayCss += `.hero-v2__char.c${i}{transition-delay:${HERO_START_DELAY + i * HERO_CHAR_STEP}ms}`;
+}
+// Este <style> se inserta con set:html (contenido calculado, no lo ve el
+// compilador de Astro) así que su hash no se genera solo: lo calculamos
+// aquí mismo y lo registramos por la API de CSP en tiempo de build. Se
+// mantiene sincronizado automáticamente si el texto o el número de
+// caracteres del titular cambian — no hay ningún hash fijo que actualizar
+// a mano.
+const heroDelayHash = `sha256-${createHash('sha256').update(heroDelayCss).digest('base64')}` as `sha256-${string}`;
+Astro.csp?.insertStyleHash(heroDelayHash);
+
+const costos = [
+  { item: 'Pensiones a familiares', monto: '$73.410', porcentaje: 53, acento: true },
+  { item: 'Indemnizaciones legales', monto: '$33.600', porcentaje: 24, acento: true },
+  { item: 'Daños morales y legales', monto: '$30.000', porcentaje: 21, acento: true },
+  { item: 'Multas IESS y MDT', monto: '$25.000', porcentaje: 18, acento: false },
+];
+
+const servicios = [
+  {
+    id: 'sgsst',
+    nombre: 'SGSST',
+    icono: 'M3 17a9 9 0 0 1 18 0 M8 17V8a4 4 0 0 1 8 0v9 M2 17h20',
+    texto:
+      'Implementación conforme al Decreto 255, matriz IPERC por proceso y puesto, reglamento de higiene y administración anual del sistema.',
+  },
+  {
+    id: 'medicina-ocupacional',
+    nombre: 'Medicina ocupacional',
+    icono: 'M12 21s-7-4.3-7-10a7 7 0 0 1 14 0c0 5.7-7 10-7 10Z M12 8v6 M9 11h6',
+    texto:
+      'Exámenes de ingreso, periódicos, reintegro y retiro. Fichas médicas y análisis de aptitud laboral por puesto de trabajo.',
+  },
+  {
+    id: 'gestion-regulatoria',
+    nombre: 'Gestión regulatoria',
+    icono: 'M20 12V5l-8-3-8 3v7c0 5 3.5 8 8 10 4.5-2 8-5 8-10Z M9 12l2.2 2.2L15.5 10',
+    texto:
+      'Registro y mantenimiento en plataforma SUT, monitor externo de SST, investigación de accidentes y planes de emergencia.',
+  },
+  {
+    id: 'alto-riesgo',
+    nombre: 'Alto riesgo',
+    icono: 'M12 3 2 20h20L12 3Z M12 10v4 M12 17.5v.5',
+    texto:
+      'Trabajo en alturas, espacios confinados, LOTO–LOTOTO, trabajos en caliente y prevención contra incendios.',
+  },
+  {
+    id: 'higiene-industrial',
+    nombre: 'Higiene industrial',
+    icono: 'M12 7v5l3 2',
+    circulo: true,
+    texto:
+      'Mediciones de ruido, iluminación y vibraciones. Ergonomía aplicada al puesto y control de riesgos por proceso.',
+  },
+  {
+    id: 'ingenieria-aplicada',
+    nombre: 'Ingeniería aplicada',
+    icono: 'M10 6.5h4a2 2 0 0 1 2 2V14 M6.5 10v3.5a2 2 0 0 0 2 2H14',
+    rects: true,
+    texto:
+      'Reingeniería de procesos con enfoque preventivo, rediseño de layouts, métodos y tiempos, automatización de tareas críticas.',
+  },
+];
+
+const fases = [
+  {
+    n: '01',
+    titulo: 'Diagnóstico legal',
+    texto: 'Visita a la operación y revisión documental. Entregamos el estado real frente al IESS y al MDT, sin maquillaje.',
+  },
+  {
+    n: '02',
+    titulo: 'Diseño del sistema',
+    texto: 'Matriz IPERC, procedimientos y programas construidos sobre tus procesos reales, no sobre una plantilla.',
+  },
+  {
+    n: '03',
+    titulo: 'Implementación en campo',
+    texto: 'Capacitación a la cuadrilla, permisos de trabajo, registros de EPP y verificación en el punto donde ocurre el riesgo.',
+  },
+  {
+    n: '04',
+    titulo: 'Administración y defensa',
+    texto: 'Mantenimiento mensual del sistema, gestión SUT y acompañamiento técnico si llega una fiscalización.',
+  },
+];
+
+const paquetes = [
+  {
+    n: '01',
+    nombre: 'Cumplimiento Legal Esencial',
+    para: 'Empresas de servicios y operaciones pequeñas.',
+    items: ['Diagnóstico legal SST', 'Matriz IPERC', 'Plan de prevención o reglamento', 'Registro básico en SUT', 'Asesoría técnica anual'],
+    destacado: false,
+  },
+  {
+    n: '02',
+    nombre: 'Operación Segura y Controlada',
+    para: 'Empresas de producción y obras activas.',
+    items: [
+      'Implementación completa del SGSST',
+      'Administración mensual del sistema',
+      'Procedimientos de alto riesgo',
+      'Capacitación obligatoria',
+      'Gestión SUT permanente',
+      'Medicina ocupacional',
+    ],
+    destacado: true,
+  },
+  {
+    n: '03',
+    nombre: 'Contratista y Alto Riesgo',
+    para: 'Obras ≥ USD 500.000 y plantas industriales.',
+    items: [
+      'Programa de seguridad en obra o planta',
+      'Acompañamiento técnico en campo',
+      'Gestión integral MDT · IESS · SUT',
+      'Medicina ocupacional completa',
+      'Soporte ante fiscalización',
+      'Ingeniería aplicada a riesgos críticos',
+    ],
+    destacado: false,
+  },
+];
+---
+
+<BaseLayout
+  title="Consultoría técnica en seguridad industrial e ingeniería"
+  description="AoS ViM implementa y administra sistemas de gestión de seguridad y salud en el trabajo que funcionan en campo y resisten auditorías del IESS y el MDT. Riobamba, cobertura nacional."
+  path="/"
+>
+  <!-- Hero -->
+  <style set:html={heroDelayCss}></style>
+  <section class="hero-v2" data-hero>
+    <video
+      class="hero-v2__video"
+      autoplay
+      muted
+      loop
+      playsinline
+      preload="metadata"
+      poster={heroPoster.src}
+      data-hero-video
+    >
+      <source src="/video/hero-chimborazo.mp4" type="video/mp4" />
+    </video>
+    <div class="hero-v2__scrim" aria-hidden="true"></div>
+
+    <div class="container hero-v2__content">
+      <div class="eyebrow-row hero-v2__fade f-200">
+        <span class="eyebrow-row__line" aria-hidden="true"></span>
+        <span class="eyebrow">Consultoría técnica · Ecuador</span>
+      </div>
+
+      <div class="hero-v2__grid">
+        <div class="hero-v2__main">
+          <h1 class="h1 hero-v2__heading" aria-label="Tu obra no se detiene por una inspección.">
+            {
+              heroRows.map((words, li) => (
+                <span class="hero-v2__line">
+                  {words.map((w, wi) => (
+                    <>
+                      <span class="hero-v2__word" set:html={w.html} />
+                      {wi < words.length - 1 ? ' ' : ''}
+                    </>
+                  ))}
+                  {li === 0 && <br />}
+                </span>
+              ))
+            }
+          </h1>
+          <p class="lede hero-v2__lede hero-v2__fade f-800">
+            Implementamos y administramos sistemas de gestión de seguridad y salud en el trabajo
+            que funcionan en campo y resisten auditorías del IESS y el MDT.
+          </p>
+          <div class="hero-v2__actions hero-v2__fade f-1200">
+            <a href="/contacto" class="btn btn-primary">Solicitar diagnóstico <span aria-hidden="true">→</span></a>
+            <a href="/servicios" class="btn-glass">Ver servicios</a>
+          </div>
+        </div>
+
+        <div class="hero-v2__tag hero-v2__fade f-1400">
+          <dl class="glass hero-v2__stats">
+            <div>
+              <dt class="stat">20<span>+</span></dt>
+              <dd class="label">Años en campo</dd>
+            </div>
+            <div>
+              <dt class="stat">1 M<span>+</span></dt>
+              <dd class="label">USD por proyecto</dd>
+            </div>
+            <div>
+              <dt class="stat">1<span>:</span>4</dt>
+              <dd class="label">Retorno en prevención</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    // Dispara la entrada animada (texto + fundidos) y respeta
+    // prefers-reduced-motion apagando el video de fondo.
+    const heroEl = document.querySelector('[data-hero]');
+    const video = document.querySelector('[data-hero-video]');
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (video instanceof HTMLVideoElement) {
+      if (reduceMotion) {
+        video.removeAttribute('autoplay');
+        video.pause();
+      } else {
+        // El atributo autoplay declarativo, combinado con preload="metadata",
+        // no siempre dispara la carga por sí solo. Se refuerza a mano para
+        // que el video arranque siempre, no solo cuando el navegador decide
+        // hacerlo.
+        video.load();
+        video.play().catch(() => {
+          // Autoplay bloqueado por el navegador (poco común estando en
+          // mute): se queda en el póster, no rompe nada.
+        });
+      }
+    }
+
+    if (heroEl) {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          heroEl.classList.add('is-visible');
+        });
+      });
+    }
+  </script>
+
+  <!-- Sectores -->
+  <section class="section section--alt sectores">
+    <div class="container sectores__row">
+      <div class="label sectores__label">Sectores atendidos</div>
+      <ul class="sectores__list">
+        {sectores.map((s) => <li>{s}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <!-- Clientes -->
+  <section class="section clientes">
+    <div class="container clientes__stack">
+      <div class="label clientes__label">Empresas que han confiado en AoS ViM</div>
+      <ul class="clientes__grid">
+        {
+          clientes.map((c) => (
+            <li class="clientes__item">
+              <img src={c.logo} alt={c.nombre} loading="lazy" width="140" height="70" />
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- Ecuación financiera -->
+  <section class="section costos">
+    <div class="container costos__grid">
+      <div class="costos__copy">
+        <div class="eyebrow">La ecuación financiera</div>
+        <h2 class="h2">Un accidente mortal cuesta más que diez años de prevención.</h2>
+        <p class="lede">
+          En el sector construcción, la pérdida mínima asumida por una empresa sin SGSST
+          implementado supera los USD 150.000, sin contar el proceso penal por homicidio culposo
+          laboral contra el representante legal.
+        </p>
+        <a href="/contacto" class="costos__link">Descargar el desglose completo <span aria-hidden="true">↓</span></a>
+      </div>
+      <div class="costos__card card">
+        <div class="costos__card-head">
+          <div class="label">Pérdida estimada · accidente mortal</div>
+          <div class="costos__total">$150.000+</div>
+        </div>
+        <div class="costos__rows">
+          {
+            costos.map((c) => (
+              <div class="costos__row">
+                <div class="costos__row-name">{c.item}</div>
+                <div class="costos__bar">
+                  <div
+                    class:list={['costos__bar-fill', `pct-${c.porcentaje}`, { 'costos__bar-fill--muted': !c.acento }]}
+                  />
+                </div>
+                <div class="costos__row-monto">{c.monto}</div>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Servicios -->
+  <section id="servicios" class="section section--alt">
+    <div class="container servicios__stack">
+      <div class="servicios__head">
+        <div class="servicios__head-copy">
+          <div class="eyebrow">Portafolio</div>
+          <h2 class="h2">Todo el sistema, un solo responsable técnico</h2>
+        </div>
+        <p class="lede servicios__head-note">
+          La mayoría contrata seguridad por partes. Cuando llega la fiscalización, nadie responde
+          por el conjunto.
+        </p>
+      </div>
+      <div class="grid grid--3 servicios__grid">
+        {
+          servicios.map((s) => (
+            <div class="card servicios__card" id={s.id}>
+              <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="var(--color-accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                {s.circulo && <circle cx="12" cy="12" r="9" />}
+                {s.rects && (
+                  <>
+                    <rect x="3" y="3" width="7" height="7" />
+                    <rect x="14" y="14" width="7" height="7" />
+                  </>
+                )}
+                <path d={s.icono} />
+              </svg>
+              <h3 class="h3">{s.nombre}</h3>
+              <p class="servicios__card-text">{s.texto}</p>
+            </div>
+          ))
+        }
+      </div>
+      <a href="/servicios" class="costos__link">Ver el detalle de cada línea <span aria-hidden="true">→</span></a>
+    </div>
+  </section>
+
+  <!-- Método -->
+  <section id="metodo" class="section">
+    <div class="container metodo__stack">
+      <div>
+        <div class="eyebrow">Cómo trabajamos</div>
+        <h2 class="h2">Cuatro fases, ninguna en el escritorio</h2>
+      </div>
+      <ol class="grid grid--4 metodo__grid">
+        {
+          fases.map((f) => (
+            <li class="metodo__item">
+              <div class="metodo__num">{f.n}</div>
+              <h3 class="h3">{f.titulo}</h3>
+              <p class="servicios__card-text">{f.texto}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <!-- Paquetes -->
+  <section id="paquetes" class="section section--alt">
+    <div class="container paquetes__stack">
+      <div class="servicios__head">
+        <div class="servicios__head-copy">
+          <div class="eyebrow">Paquetes</div>
+          <h2 class="h2">Tres formas de ponerte en regla</h2>
+        </div>
+        <p class="lede servicios__head-note">
+          Una comercializadora de diez empleados y una obra de un millón de dólares no tienen las
+          mismas obligaciones.
+        </p>
+      </div>
+      <div class="grid grid--3">
+        {
+          paquetes.map((p) => (
+            <div class:list={['paquete', { 'paquete--destacado': p.destacado }]}>
+              {p.destacado && <div class="paquete__badge">Más contratado</div>}
+              <div class="paquete__head">
+                <div class:list={['label', { 'label--accent': p.destacado }]}>Paquete {p.n}</div>
+                <div class="h3">{p.nombre}</div>
+                <div class="paquete__para">{p.para}</div>
+              </div>
+              <ul class="paquete__items">
+                {p.items.map((it) => (
+                  <li>
+                    <span class="paquete__dot" aria-hidden="true" />
+                    {it}
+                  </li>
+                ))}
+              </ul>
+              <div class="paquete__foot">
+                <a href="/contacto" class:list={['btn', 'btn-block', p.destacado ? 'btn-primary' : 'btn-outline']}>
+                  Cotizar
+                </a>
+              </div>
+            </div>
+          ))
+        }
+      </div>
+      <a href="/paquetes" class="costos__link">Comparar los tres paquetes en detalle <span aria-hidden="true">→</span></a>
+    </div>
+  </section>
+
+  <!-- Equipo -->
+  <section id="equipo" class="equipo">
+    <Image src={equipoPhoto} alt="Ingeniero AoS ViM en planta" width={1200} height={800} class="equipo__img" />
+    <div class="equipo__fade" aria-hidden="true"></div>
+    <div class="container equipo__content">
+      <div class="eyebrow">Dirección técnica</div>
+      <h2 class="h2 equipo__title">Quienes firman también van a la obra</h2>
+      <p class="lede equipo__lede">
+        Ingenieros industriales con más de 20 años en construcción, minería y petróleo. No
+        delegamos la visita de campo a personal junior: el criterio que firma el informe es el
+        mismo que audita en el sitio.
+      </p>
+      <div class="equipo__tags">
+        <span>Auditoría interna</span>
+        <span>Monitor externo SST</span>
+        <span>Capacitación certificada</span>
+      </div>
+      <a href="/nosotros" class="costos__link">Conocer al equipo <span aria-hidden="true">→</span></a>
+    </div>
+  </section>
+
+  <!-- Recursos -->
+  <section id="recursos" class="section section--alt">
+    <div class="container grid grid--3 recursos__grid">
+      <div class="recursos__intro">
+        <div class="eyebrow">Recursos</div>
+        <h2 class="h2 recursos__title">Material técnico descargable</h2>
+        <p class="lede">
+          Sin registro obligatorio. Si quieres el análisis aplicado a tu operación, pídelo en el
+          formulario.
+        </p>
+      </div>
+      <div class="card recursos__card">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="var(--color-accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z" />
+          <path d="M14 3v5h5" />
+          <path d="M9 14h6" />
+          <path d="M9 17h4" />
+        </svg>
+        <div>
+          <h3 class="h3">Checklist de cumplimiento 2026</h3>
+          <p class="servicios__card-text">Los cuatro puntos que el MDT revisa primero en una inspección.</p>
+        </div>
+        <a href="/contacto" class="recursos__cta">Solicitarlo <span aria-hidden="true">↓</span></a>
+      </div>
+      <div class="card recursos__card">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="var(--color-accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 20V10" />
+          <path d="M10 20V4" />
+          <path d="M16 20v-7" />
+          <path d="M22 20H2" />
+        </svg>
+        <div>
+          <h3 class="h3">Calculadora del riesgo asumido</h3>
+          <p class="servicios__card-text">Estima la pérdida por incumplimiento según tamaño de nómina y sector.</p>
+        </div>
+        <a href="/contacto" class="recursos__cta">Pedir estimación <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Diagnóstico / CTA -->
+  <section id="diagnostico" class="section diagnostico">
+    <div class="container diagnostico__grid">
+      <div class="diagnostico__copy">
+        <div class="eyebrow">Diagnóstico sin costo</div>
+        <h2 class="h2">Revisamos el estado real de tu sistema</h2>
+        <p class="lede">
+          Una llamada de treinta minutos y una revisión documental. Te decimos qué falta y qué te
+          expone, aunque decidas no contratarnos.
+        </p>
+        <dl class="diagnostico__list">
+          <div>
+            <dt class="label">Teléfono</dt>
+            <dd>09 8835 5632 · 09 8333 9818</dd>
+          </div>
+          <div>
+            <dt class="label">Correo</dt>
+            <dd><a href="mailto:aosvim@outlook.com">aosvim@outlook.com</a></dd>
+          </div>
+          <div>
+            <dt class="label">Oficina</dt>
+            <dd>Riobamba · cobertura nacional</dd>
+          </div>
+        </dl>
+      </div>
+      <div class="diagnostico__cta card">
+        <p class="diagnostico__cta-text">
+          El formulario completo, con validación y envío, está en la página de contacto.
+        </p>
+        <a href="/contacto" class="btn btn-primary btn-block">Ir al formulario de diagnóstico</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  /* Hero — video de fondo, encabezado animado carácter a carácter y
+     paneles "glass". Es la única sección del sitio con bordes redondeados:
+     excepción deliberada y acotada a esta sección (ver tokens.css, que
+     impone "cero radios" al resto del sitio con selectores más
+     específicos que ganan sobre esta). */
+  .hero-v2 {
+    position: relative;
+    border-bottom: 1px solid var(--color-border);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    min-height: min(820px, 100vh);
+    min-height: min(820px, 100dvh);
+  }
+
+  .hero-v2__video {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    /* Blanco y negro a pedido: se fuerza por CSS (independiente del color
+       real del archivo) con un toque de contraste para que no se vea
+       plano. */
+    filter: grayscale(1) contrast(1.08);
+  }
+
+  /* Sin oscurecer el video: solo un degradado bajo, apenas lo necesario
+     para que el texto siga siendo legible (criterio de accesibilidad del
+     propio encargo, que exige contraste AA — no era un requisito del
+     ejemplo que se pidió imitar). */
+  .hero-v2__scrim {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(
+      180deg,
+      rgba(14, 14, 14, 0.05) 0%,
+      rgba(14, 14, 14, 0.1) 45%,
+      rgba(14, 14, 14, 0.6) 78%,
+      rgba(14, 14, 14, 0.88) 100%
+    );
+  }
+
+  .hero-v2__content {
+    padding-block: 70px 56px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-height: min(820px, 100vh);
+    min-height: min(820px, 100dvh);
+    gap: 34px;
+  }
+
+  .eyebrow-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .eyebrow-row__line {
+    width: 34px;
+    height: 1px;
+    background: var(--color-accent);
+  }
+
+  .hero-v2__grid {
+    display: grid;
+    gap: 30px;
+    align-items: end;
+  }
+
+  .hero-v2__main {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    max-width: 760px;
+  }
+
+  .hero-v2__lede {
+    max-width: 620px;
+  }
+
+  .hero-v2__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+  }
+
+  /* Encabezado animado: cada carácter parte oculto y se desliza a su
+     posición; el delay de cada uno se generó como CSS real (arriba, vía
+     set:html), no como atributo style — así la CSP sigue sin
+     unsafe-inline. prefers-reduced-motion ya colapsa la duración a ~0
+     globalmente (tokens.css), así que ahí el texto aparece de golpe. */
+  .hero-v2__heading {
+    overflow: hidden;
+  }
+
+  .hero-v2__line {
+    display: block;
+  }
+
+  .hero-v2__word {
+    display: inline-block;
+  }
+
+  .hero-v2__char {
+    display: inline-block;
+    opacity: 0;
+    transform: translateX(-18px);
+    transition-property: opacity, transform;
+    transition-duration: 500ms;
+    transition-timing-function: ease-out;
+    white-space: pre;
+  }
+
+  .is-visible .hero-v2__char {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  .hero-v2__fade {
+    opacity: 0;
+    transition: opacity 1000ms ease-out;
+  }
+
+  .is-visible .hero-v2__fade {
+    opacity: 1;
+  }
+
+  .hero-v2__fade.f-200 {
+    transition-delay: 200ms;
+  }
+  .hero-v2__fade.f-800 {
+    transition-delay: 800ms;
+  }
+  .hero-v2__fade.f-1200 {
+    transition-delay: 1200ms;
+  }
+  .hero-v2__fade.f-1400 {
+    transition-delay: 1400ms;
+  }
+
+  .hero-v2__tag {
+    display: flex;
+    justify-content: flex-start;
+  }
+
+  .hero-v2__stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0;
+    padding: 22px 26px;
+  }
+
+  .hero-v2__stats > div {
+    padding-right: 20px;
+    border-right: 1px solid rgba(255, 255, 255, 0.14);
+  }
+
+  .hero-v2__stats > div:last-child {
+    border-right: none;
+    padding-right: 0;
+  }
+
+  /* --- "Liquid glass", acotado a este componente ------------------- */
+  .glass {
+    background: rgba(14, 14, 14, 0.45);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 14px !important;
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.1) !important;
+  }
+
+  .btn-glass {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 16px 28px;
+    font-weight: 700;
+    font-size: 16px;
+    color: var(--color-text);
+    background: rgba(14, 14, 14, 0.4);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 10px !important;
+    transition: background var(--transition-fast), color var(--transition-fast);
+  }
+
+  .btn-glass:hover {
+    background: #ffffff;
+    color: var(--color-bg);
+  }
+
+  @media (min-width: 900px) {
+    .hero-v2__grid {
+      /* minmax(0, …) evita que las columnas "fr" recalculen su ancho según
+         el contenido (p. ej. al llegar la fuente final): eso era lo que
+         causaba el mayor salto de layout (CLS) del hero. */
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    }
+    .hero-v2__tag {
+      justify-content: flex-end;
+    }
+  }
+
+  /* Sectores */
+  .sectores__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding-block: 26px;
+  }
+
+  .sectores__label {
+    color: var(--color-text-faint);
+  }
+
+  .sectores__list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px 24px;
+  }
+
+  .sectores__list li {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 17px;
+    color: var(--color-text-faint);
+  }
+
+  /* Clientes */
+  .clientes__stack {
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+  }
+
+  .clientes__label {
+    text-align: center;
+  }
+
+  .clientes__grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1px;
+    background: var(--color-border);
+    border: 1px solid var(--color-border);
+  }
+
+  .clientes__item {
+    background: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 26px 20px;
+    min-height: 110px;
+  }
+
+  .clientes__item img {
+    max-width: 100%;
+    height: auto;
+    max-height: 56px;
+    width: auto;
+    object-fit: contain;
+  }
+
+  @media (min-width: 640px) {
+    .clientes__grid {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
+  /* Costos */
+  .costos__grid {
+    display: grid;
+    gap: 50px;
+    align-items: center;
+  }
+
+  .costos__copy {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    max-width: 560px;
+  }
+
+  .costos__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 16px;
+    color: var(--color-accent);
+    border-bottom: 1px solid var(--color-accent);
+    padding-bottom: 5px;
+    width: fit-content;
+  }
+
+  .costos__card-head {
+    padding: 24px 28px;
+    border-bottom: 1px solid var(--color-border);
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  .costos__total {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: 30px;
+    color: var(--color-accent);
+  }
+
+  .costos__rows {
+    padding: 10px 28px 24px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .costos__row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 6px 16px;
+    align-items: center;
+    padding: 14px 0;
+    border-bottom: 1px solid #1a1a1a;
+  }
+
+  .costos__row:last-child {
+    border-bottom: none;
+  }
+
+  .costos__row-name {
+    font-size: 16px;
+    color: var(--color-text);
+    grid-column: 1 / -1;
+  }
+
+  .costos__bar {
+    height: 6px;
+    background: var(--color-border);
+    width: 100%;
+  }
+
+  .costos__bar-fill {
+    height: 6px;
+    background: var(--color-accent);
+  }
+
+  .costos__bar-fill--muted {
+    background: var(--color-text-dim);
+  }
+
+  /* Anchos fijos conocidos en build (no hay estilos en línea: la CSP no
+     permite unsafe-inline en atributos style). */
+  .pct-53 {
+    width: 53%;
+  }
+  .pct-24 {
+    width: 24%;
+  }
+  .pct-21 {
+    width: 21%;
+  }
+  .pct-18 {
+    width: 18%;
+  }
+
+  .label--accent {
+    color: var(--color-accent);
+  }
+
+  .costos__row-monto {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: 17px;
+    color: var(--color-text);
+    text-align: right;
+  }
+
+  /* Servicios */
+  .servicios__stack {
+    display: flex;
+    flex-direction: column;
+    gap: 44px;
+  }
+
+  .servicios__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 40px;
+  }
+
+  .servicios__head-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    max-width: 640px;
+  }
+
+  .servicios__head-note {
+    max-width: 360px;
+    font-size: 17px;
+  }
+
+  .servicios__card {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    min-height: 220px;
+  }
+
+  .servicios__card-text {
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--color-text-muted);
+  }
+
+  /* Método */
+  .metodo__stack {
+    display: flex;
+    flex-direction: column;
+    gap: 48px;
+  }
+
+  .metodo__grid {
+    position: relative;
+    padding-top: 4px;
+  }
+
+  .metodo__item {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .metodo__num {
+    width: 38px;
+    height: 38px;
+    border: 1px solid var(--color-accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 14px;
+    color: var(--color-accent);
+  }
+
+  /* Paquetes */
+  .paquetes__stack {
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+  }
+
+  .paquete {
+    border: 1px solid var(--color-border);
+    background: var(--color-bg);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+
+  .paquete--destacado {
+    border-color: var(--color-accent);
+  }
+
+  .paquete__badge {
+    position: absolute;
+    top: -1px;
+    right: -1px;
+    background: var(--color-accent);
+    color: var(--color-bg);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    padding: 7px 13px;
+    text-transform: uppercase;
+  }
+
+  .paquete__head {
+    padding: 30px;
+    border-bottom: 1px solid var(--color-border);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .paquete__para {
+    font-size: 15px;
+    color: var(--color-text-muted);
+  }
+
+  .paquete__items {
+    padding: 26px 30px;
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+    flex: 1;
+  }
+
+  .paquete__items li {
+    display: flex;
+    gap: 12px;
+    align-items: baseline;
+    font-size: 15px;
+    color: #c9c9c9;
+  }
+
+  .paquete__dot {
+    width: 6px;
+    height: 6px;
+    flex: none;
+    margin-top: 6px;
+    background: var(--color-accent);
+  }
+
+  .paquete__foot {
+    padding: 0 30px 30px;
+  }
+
+  /* Equipo */
+  .equipo {
+    position: relative;
+    border-bottom: 1px solid var(--color-border);
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  .equipo :global(.equipo__img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 65% 35%;
+    filter: saturate(0.6) contrast(1.05);
+    opacity: 0.4;
+    z-index: -2;
+  }
+
+  .equipo__fade {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(14, 14, 14, 0.6) 0%, rgba(14, 14, 14, 0.94) 100%);
+    z-index: -1;
+  }
+
+  .equipo__content {
+    padding-block: 90px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    max-width: 680px;
+  }
+
+  .equipo__title {
+    font-size: clamp(30px, 4.4vw, 52px);
+  }
+
+  .equipo__lede {
+    font-size: 18px;
+    color: #c9c9c9;
+  }
+
+  .equipo__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .equipo__tags span {
+    border: 1px solid var(--color-border-strong);
+    padding: 11px 18px;
+    font-weight: 500;
+    font-size: 15px;
+    color: #c9c9c9;
+  }
+
+  /* Recursos */
+  .recursos__grid {
+    align-items: stretch;
+  }
+
+  .recursos__intro {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    justify-content: center;
+  }
+
+  .recursos__title {
+    font-size: clamp(28px, 3vw, 40px);
+  }
+
+  .recursos__card {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    justify-content: space-between;
+    min-height: 200px;
+  }
+
+  .recursos__cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    font-weight: 700;
+    font-size: 15px;
+  }
+
+  /* Diagnóstico */
+  .diagnostico__grid {
+    display: grid;
+    gap: 40px;
+  }
+
+  .diagnostico__copy {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+
+  .diagnostico__list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    border-top: 1px solid var(--color-border);
+    padding-top: 22px;
+    margin-top: 4px;
+  }
+
+  .diagnostico__list > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 14px;
+  }
+
+  .diagnostico__list dt {
+    width: 90px;
+  }
+
+  .diagnostico__list dd {
+    margin: 0;
+    font-size: 17px;
+    color: var(--color-text);
+  }
+
+  .diagnostico__cta {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    justify-content: center;
+  }
+
+  .diagnostico__cta-text {
+    font-size: 16px;
+    color: var(--color-text-muted);
+    line-height: 1.6;
+  }
+
+  @media (min-width: 860px) {
+    .costos__grid {
+      grid-template-columns: 1fr 1.1fr;
+    }
+    .diagnostico__grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+</style>

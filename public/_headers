@@ -1,0 +1,32 @@
+# Cabeceras de seguridad — formato de Cloudflare Pages.
+#
+# La política de script-src / style-src (con hashes SHA-256 recalculados
+# en cada build) se entrega vía <meta http-equiv="content-security-policy">
+# en cada página — ver astro.config.mjs → security.csp. Acá solo va lo que
+# ese <meta> no puede llevar (frame-ancestors) y el resto de cabeceras de
+# seguridad, que sí requieren entregarse por cabecera HTTP real.
+#
+# Pendiente antes de producción: si se activa analítica sin cookies
+# (Plausible o Umami autoalojado), añadir su origen a connect-src en
+# astro.config.mjs → security.csp.directives. No se incluye ninguno por
+# defecto: es una decisión del cliente, no una que deba tomar el
+# desarrollo por su cuenta.
+
+/*
+  Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Resource-Policy: same-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()
+  Content-Security-Policy: frame-ancestors 'none'
+
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/favicons/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/logos/*
+  Cache-Control: public, max-age=31536000, immutable

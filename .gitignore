@@ -1,0 +1,47 @@
+# build output
+dist/
+# generated types
+.astro/
+
+# dependencies
+node_modules/
+
+# logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# environment variables
+.env
+.env.production
+
+# macOS-specific files
+.DS_Store
+
+# jetbrains setting folder
+.idea/
+
+# leftover de un intento de despliegue en Vercel (ya no se usa)
+.vercel
+
+# Material fuente sin procesar (fotos originales de clientes, ~400 MB en
+# total). Las versiones ya curadas y en uso están en public/img/ y sí se
+# suben. Esto se queda solo en la máquina local, no en GitHub.
+/CVA/
+/Consorcio CL1 Metro de Quito/
+/Consorcio Fap/
+/Consporcio Cipreses/
+/Logotipo/
+/Mandrill/
+/Redpath Mining/
+/Shell/
+/Smartpro/
+/experiencia/
+/ChatGPT Image 21 jul 2026, 11_13_03.png
+/jefa 1 (5).png
+
+# Copia original de los logos/fotos que trajo el LEEME-PRIMERO — ya están
+# organizados (y en uso) dentro de src/assets/ y public/. Esta carpeta es
+# el duplicado sin procesar, no hace falta en el repo.
+/assets/

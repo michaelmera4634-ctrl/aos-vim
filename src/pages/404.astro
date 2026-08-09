@@ -1,0 +1,48 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Página no encontrada"
+  description="La página que buscas no existe o fue movida."
+  path="/404"
+  noindex
+>
+  <section class="section notfound">
+    <div class="container notfound__stack">
+      <div class="eyebrow">Error 404</div>
+      <h1 class="h1 notfound__title">Esta página no existe</h1>
+      <p class="lede">Puede que el enlace esté roto o que la página se haya movido.</p>
+      <div class="notfound__actions">
+        <a href="/" class="btn btn-primary">Volver al inicio</a>
+        <a href="/contacto" class="btn btn-outline">Ir a contacto</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .notfound {
+    min-height: 60vh;
+    display: flex;
+    align-items: center;
+  }
+
+  .notfound__stack {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    align-items: flex-start;
+  }
+
+  .notfound__title {
+    font-size: clamp(34px, 5vw, 56px);
+  }
+
+  .notfound__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding-top: 8px;
+  }
+</style>

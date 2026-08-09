@@ -1,0 +1,417 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+
+const paquetes = [
+  {
+    n: '01',
+    nombre: 'Cumplimiento Legal Esencial',
+    para: 'Ideal para empresas de servicios y pequeñas operaciones.',
+    objetivo: 'Cumplir normativa sin improvisaciones.',
+    items: [
+      'Diagnóstico legal SST',
+      'Matriz IPERC',
+      'Plan de Prevención o Reglamento de Seguridad',
+      'Registro básico en SUT',
+      'Asesoría técnica anual',
+    ],
+    destacado: false,
+  },
+  {
+    n: '02',
+    nombre: 'Operación Segura y Controlada',
+    para: 'Ideal para empresas de producción y obras activas.',
+    objetivo: 'Reducir accidentes, sanciones y pérdidas operativas.',
+    items: [
+      'Implementación completa del SGSST',
+      'Administración mensual del sistema',
+      'Procedimientos de alto riesgo',
+      'Capacitación obligatoria',
+      'Gestión SUT permanente',
+      'Medicina ocupacional (exámenes y fichas)',
+    ],
+    destacado: true,
+  },
+  {
+    n: '03',
+    nombre: 'Contratista y Proyecto de Alto Riesgo',
+    para: 'Ideal para obras civiles ≥ USD 500.000 y plantas industriales.',
+    objetivo: 'Proteger el contrato, evitar paralizaciones y responsabilidades penales.',
+    items: [
+      'Programa de Seguridad en obra o planta',
+      'Acompañamiento técnico en campo',
+      'Gestión integral MDT – IESS – SUT',
+      'Medicina ocupacional completa',
+      'Soporte ante fiscalización',
+      'Ingeniería aplicada a riesgos críticos',
+    ],
+    destacado: false,
+  },
+];
+
+const perdidaMortal = [
+  { item: 'Indemnizaciones legales (4 años de salario)', monto: '$33.600', pct: 24 },
+  { item: 'Daños morales y legales', monto: '$30.000', pct: 21 },
+  { item: 'Pensiones a familiares (esposa e hijos)', monto: '$73.410', pct: 53 },
+];
+
+const ahorro = [
+  {
+    fuente: 'Costos indirectos evitados',
+    detalle: 'Menos pérdidas de tiempo por investigación de accidentes, capacitación de personal de reemplazo y daños a equipos.',
+  },
+  {
+    fuente: 'Reducción de multas y sanciones',
+    detalle: 'Se evitan las multas administrativas del MDT y el IESS, que pueden superar los $15.000 USD por incumplimiento.',
+  },
+  {
+    fuente: 'Mejora de la productividad',
+    detalle: 'Menor ausentismo laboral, mejor moral del personal y métodos de trabajo optimizados.',
+  },
+  {
+    fuente: 'Disminución de primas de seguros',
+    detalle: 'Una baja siniestralidad permite negociar primas de seguro más bajas.',
+  },
+];
+---
+
+<BaseLayout
+  title="Paquetes comerciales"
+  description="Tres paquetes de cumplimiento en seguridad industrial según el tamaño y el riesgo de tu operación: Esencial, Operación Segura y Contratista de Alto Riesgo."
+  path="/paquetes"
+>
+  <PageHero
+    eyebrow="Paquetes"
+    titulo="Tres formas de ponerte en regla"
+    lede="Una comercializadora de diez empleados y una obra de un millón de dólares no tienen las mismas obligaciones."
+  />
+
+  <section class="section">
+    <div class="container grid grid--3">
+      {
+        paquetes.map((p) => (
+          <div class:list={['paquete', { 'paquete--destacado': p.destacado }]}>
+            {p.destacado && <div class="paquete__badge">Más contratado</div>}
+            <div class="paquete__head">
+              <div class:list={['label', { 'label--accent': p.destacado }]}>Paquete {p.n}</div>
+              <div class="h3">{p.nombre}</div>
+              <div class="paquete__para">{p.para}</div>
+            </div>
+            <ul class="paquete__items">
+              {p.items.map((it) => (
+                <li>
+                  <span class="paquete__dot" aria-hidden="true" />
+                  {it}
+                </li>
+              ))}
+            </ul>
+            <div class="paquete__objetivo">
+              <span class="label">Objetivo</span>
+              <p>{p.objetivo}</p>
+            </div>
+            <div class="paquete__foot">
+              <a href="/contacto" class:list={['btn', 'btn-block', p.destacado ? 'btn-primary' : 'btn-outline']}>
+                Cotizar este paquete
+              </a>
+            </div>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <!-- La ecuación financiera, ampliada -->
+  <section class="section section--alt">
+    <div class="container costos__stack">
+      <div class="costos__intro">
+        <div class="eyebrow">Análisis estratégico</div>
+        <h2 class="h2">La ecuación financiera de la prevención</h2>
+        <p class="lede">
+          El incumplimiento de obligaciones básicas de seguridad laboral genera consecuencias
+          financieras catastróficas y responsabilidades penales por responsabilidad patronal. La
+          inversión en prevención no es un gasto: es una póliza contra pérdidas que superan lo
+          imaginable.
+        </p>
+      </div>
+
+      <div class="card costos__card">
+        <div class="costos__card-head">
+          <div class="label">Pérdida mínima · accidente mortal sin SGSST</div>
+          <div class="costos__total">$150.000+</div>
+        </div>
+        <div class="costos__rows">
+          {
+            perdidaMortal.map((c) => (
+              <div class="costos__row">
+                <div class="costos__row-name">{c.item}</div>
+                <div class="costos__bar">
+                  <div class:list={['costos__bar-fill', `pct-${c.pct}`]} />
+                </div>
+                <div class="costos__row-monto">{c.monto}</div>
+              </div>
+            ))
+          }
+        </div>
+        <p class="costos__nota">
+          + $5.000–$25.000 USD en multas del IESS y el MDT, además del riesgo de proceso penal por
+          homicidio culposo laboral. Un accidente grave sin fatalidad (por ejemplo, una amputación)
+          representa igualmente entre $14.800 y $31.000 USD en pérdida mínima estimada.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section roi">
+    <div class="container roi__stack">
+      <div class="eyebrow">Retorno de la inversión</div>
+      <h2 class="h2 roi__title">La regla de oro: 1:4</h2>
+      <p class="lede roi__lede">
+        Por cada USD 1 invertido anualmente en un sistema robusto de SST, la empresa puede esperar
+        un retorno de entre USD 4 y USD 6 en ahorros. El acompañamiento continuo de AoS ViM
+        transforma una inversión única en un beneficio continuo y legalmente defendible.
+      </p>
+      <div class="grid grid--2 roi__grid">
+        {
+          ahorro.map((a) => (
+            <div class="card roi__card">
+              <h3 class="h3">{a.fuente}</h3>
+              <p class="linea__resumen">{a.detalle}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--alt cta">
+    <div class="container cta__stack">
+      <h2 class="h2">No estás seguro de qué paquete necesitas?</h2>
+      <p class="lede">Te lo decimos en el diagnóstico legal, sin costo.</p>
+      <a href="/contacto" class="btn btn-primary">Solicitar diagnóstico</a>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .paquete {
+    border: 1px solid var(--color-border);
+    background: var(--color-surface-2);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+
+  .paquete--destacado {
+    border-color: var(--color-accent);
+    background: var(--color-bg);
+  }
+
+  .paquete__badge {
+    position: absolute;
+    top: -1px;
+    right: -1px;
+    background: var(--color-accent);
+    color: var(--color-bg);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    padding: 7px 13px;
+    text-transform: uppercase;
+  }
+
+  .paquete__head {
+    padding: 30px;
+    border-bottom: 1px solid var(--color-border);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .paquete__para {
+    font-size: 15px;
+    color: var(--color-text-muted);
+  }
+
+  .paquete__items {
+    padding: 26px 30px;
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+    flex: 1;
+  }
+
+  .paquete__items li {
+    display: flex;
+    gap: 12px;
+    align-items: baseline;
+    font-size: 15px;
+    color: #c9c9c9;
+  }
+
+  .paquete__dot {
+    width: 6px;
+    height: 6px;
+    flex: none;
+    margin-top: 6px;
+    background: var(--color-accent);
+  }
+
+  .paquete__objetivo {
+    padding: 0 30px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .paquete__objetivo p {
+    font-size: 14px;
+    color: var(--color-text-muted);
+    font-style: italic;
+  }
+
+  .paquete__foot {
+    padding: 0 30px 30px;
+  }
+
+  .costos__stack {
+    display: flex;
+    flex-direction: column;
+    gap: 44px;
+  }
+
+  .costos__intro {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    max-width: 700px;
+  }
+
+  .costos__card {
+    max-width: 720px;
+  }
+
+  .costos__card-head {
+    padding: 24px 28px;
+    border-bottom: 1px solid var(--color-border);
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin: -38px -38px 0;
+  }
+
+  .costos__total {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: 30px;
+    color: var(--color-accent);
+  }
+
+  .costos__rows {
+    padding: 24px 0 8px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .costos__row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 6px 16px;
+    align-items: center;
+    padding: 14px 0;
+    border-bottom: 1px solid #1a1a1a;
+  }
+
+  .costos__row:last-child {
+    border-bottom: none;
+  }
+
+  .costos__row-name {
+    font-size: 16px;
+    color: var(--color-text);
+    grid-column: 1 / -1;
+  }
+
+  .costos__bar {
+    height: 6px;
+    background: var(--color-border);
+    width: 100%;
+  }
+
+  .costos__bar-fill {
+    height: 6px;
+    background: var(--color-accent);
+  }
+
+  /* Anchos fijos conocidos en build (sin estilos en línea: la CSP no
+     permite unsafe-inline en atributos style). */
+  .pct-53 {
+    width: 53%;
+  }
+  .pct-24 {
+    width: 24%;
+  }
+  .pct-21 {
+    width: 21%;
+  }
+
+  .label--accent {
+    color: var(--color-accent);
+  }
+
+  .costos__row-monto {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: 17px;
+    color: var(--color-text);
+    text-align: right;
+  }
+
+  .costos__nota {
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--color-text-dim);
+    border-top: 1px solid var(--color-border);
+    margin-top: 16px;
+    padding-top: 16px;
+  }
+
+  .roi__stack {
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+  }
+
+  .roi__title {
+    font-size: clamp(30px, 4vw, 48px);
+  }
+
+  .roi__lede {
+    max-width: 720px;
+  }
+
+  .roi__grid {
+    margin-top: 10px;
+  }
+
+  .roi__card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .linea__resumen {
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--color-text-muted);
+  }
+
+  .cta__stack {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    align-items: flex-start;
+    max-width: 640px;
+  }
+</style>

@@ -1,0 +1,344 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import equipoPhoto from '../assets/fotos/campo-casco-retrato.png';
+import obraPhoto from '../assets/fotos/campo-obra.png';
+import cuadrillaPhoto from '../assets/fotos/campo-cuadrilla.png';
+
+const fundadores = [
+  {
+    nombre: 'Alejandro Villavicencio',
+    rol: 'Cofundador · Dirección técnica',
+    foto: '/img/equipo/fundador.jpg',
+    ancho: 900,
+    alto: 1200,
+  },
+  {
+    nombre: 'Teresa Mera',
+    rol: 'Cofundadora · Dirección administrativa',
+    foto: '/img/equipo/fundadora.jpg',
+    ancho: 900,
+    alto: 1124,
+  },
+];
+
+const fases = [
+  {
+    n: '01',
+    titulo: 'Diagnóstico legal',
+    texto: 'Visita a la operación y revisión documental. Entregamos el estado real frente al IESS y al MDT, sin maquillaje.',
+  },
+  {
+    n: '02',
+    titulo: 'Diseño del sistema',
+    texto: 'Matriz IPERC, procedimientos y programas construidos sobre tus procesos reales, no sobre una plantilla.',
+  },
+  {
+    n: '03',
+    titulo: 'Implementación en campo',
+    texto: 'Capacitación a la cuadrilla, permisos de trabajo, registros de EPP y verificación en el punto donde ocurre el riesgo.',
+  },
+  {
+    n: '04',
+    titulo: 'Administración y defensa',
+    texto: 'Mantenimiento mensual del sistema, gestión SUT y acompañamiento técnico si llega una fiscalización.',
+  },
+];
+---
+
+<BaseLayout
+  title="Nosotros"
+  description="AoS ViM: ingenieros industriales con más de 20 años de experiencia en construcción, minería, petróleo y producción industrial, con sede en Riobamba y cobertura nacional."
+  path="/nosotros"
+>
+  <PageHero
+    eyebrow="Quiénes somos"
+    titulo="Ingeniería y seguridad, firmadas por quien va a la obra"
+    lede="Más de 20 años de experiencia en los sectores de la construcción, minería, petróleo y producción industrial."
+  />
+
+  <section class="section quienes">
+    <div class="container quienes__grid">
+      <div class="quienes__copy">
+        <p class="lede">
+          AoS ViM es una firma de consultoría técnica especializada en Seguridad Industrial, Salud
+          Ocupacional e Ingeniería aplicada, conformada por ingenieros industriales con más de 20
+          años de experiencia en los sectores de la construcción, minería, petróleo y producción
+          industrial.
+        </p>
+        <p>
+          Actualmente administramos Sistemas de Gestión de Seguridad y Salud en el Trabajo
+          (SGSST) para empresas y contratistas, en proyectos de construcción superiores a
+          USD 1'000.000, comprendiendo en profundidad la interacción entre normativa,
+          fiscalización, contratos y operación en campo.
+        </p>
+        <blockquote class="quienes__quote">
+          No vendemos documentos. Diseñamos sistemas que funcionan en campo, resisten auditorías
+          y protegen contratos.
+        </blockquote>
+        <p>
+          En AoS ViM convertimos la seguridad industrial en una herramienta de continuidad
+          operativa, protección legal y rentabilidad, evitando paralizaciones, sanciones y
+          pérdidas críticas.
+        </p>
+      </div>
+      <div class="quienes__media">
+        <Image src={equipoPhoto} alt="Ingeniero de AoS ViM en campo, con casco de seguridad" width={640} height={800} />
+      </div>
+    </div>
+  </section>
+
+  <section class="section fundadores">
+    <div class="container fundadores__stack">
+      <div class="eyebrow">Dirección</div>
+      <h2 class="h2 fundadores__title">Quienes están al frente</h2>
+      <div class="grid grid--2 fundadores__grid">
+        {
+          fundadores.map((f) => (
+            <div class="fundador">
+              <div class="fundador__foto">
+                <img src={f.foto} alt={`Retrato de ${f.nombre}`} width={f.ancho} height={f.alto} loading="lazy" />
+              </div>
+              <div class="fundador__nombre">{f.nombre}</div>
+              <div class="label">{f.rol}</div>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section id="metodo" class="section section--alt">
+    <div class="container metodo__stack">
+      <div>
+        <div class="eyebrow">Cómo trabajamos</div>
+        <h2 class="h2">Cuatro fases, ninguna en el escritorio</h2>
+      </div>
+      <ol class="grid grid--4">
+        {
+          fases.map((f) => (
+            <li class="metodo__item">
+              <div class="metodo__num">{f.n}</div>
+              <h3 class="h3">{f.titulo}</h3>
+              <p class="metodo__texto">{f.texto}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="section galeria">
+    <div class="container">
+      <div class="eyebrow">En campo</div>
+      <h2 class="h2 galeria__title">El criterio que firma es el que audita en el sitio</h2>
+      <div class="grid grid--2 galeria__grid">
+        <figure class="galeria__item">
+          <Image src={obraPhoto} alt="Obra de construcción supervisada por AoS ViM" width={800} height={1000} />
+          <figcaption>Acompañamiento técnico permanente en obra.</figcaption>
+        </figure>
+        <figure class="galeria__item">
+          <Image src={cuadrillaPhoto} alt="Cuadrilla de trabajo capacitada por AoS ViM" width={1000} height={800} />
+          <figcaption>Capacitación obligatoria de cuadrilla, en el punto donde ocurre el riesgo.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--alt tags-section">
+    <div class="container tags-section__stack">
+      <h2 class="h2">Auditoría interna, monitor externo y capacitación certificada</h2>
+      <p class="lede">
+        No delegamos la visita de campo a personal junior: el ingeniero que firma el informe es
+        el mismo que audita en el sitio.
+      </p>
+      <div class="tags">
+        <span>Auditoría interna</span>
+        <span>Monitor externo SST</span>
+        <span>Capacitación certificada</span>
+        <span>Gestión SUT</span>
+        <span>Medicina ocupacional</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section cta">
+    <div class="container cta__stack">
+      <h2 class="h2">Conversemos sobre tu operación</h2>
+      <p class="lede">Treinta minutos de llamada y una revisión documental, sin costo.</p>
+      <a href="/contacto" class="btn btn-primary">Solicitar diagnóstico</a>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .quienes__grid {
+    display: grid;
+    gap: 44px;
+  }
+
+  .quienes__copy {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    font-size: 17px;
+    line-height: 1.7;
+    color: var(--color-text-muted);
+  }
+
+  .quienes__quote {
+    margin: 6px 0;
+    padding: 20px 24px;
+    border-left: 2px solid var(--color-accent);
+    background: var(--color-surface);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 19px;
+    line-height: 1.4;
+    color: var(--color-text);
+    font-style: normal;
+  }
+
+  .quienes__media :global(img) {
+    width: 100%;
+    height: auto;
+    object-fit: cover;
+    aspect-ratio: 4 / 5;
+  }
+
+  .fundadores__stack {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .fundadores__title {
+    font-size: clamp(28px, 3.4vw, 42px);
+    margin-bottom: 30px;
+  }
+
+  .fundadores__grid {
+    gap: 40px;
+  }
+
+  .fundador {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .fundador__foto {
+    border: 1px solid var(--color-border);
+    overflow: hidden;
+  }
+
+  .fundador__foto img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    object-position: top center;
+    filter: saturate(0.85) contrast(1.03);
+  }
+
+  .fundador__nombre {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 21px;
+    color: var(--color-text);
+  }
+
+  .metodo__stack {
+    display: flex;
+    flex-direction: column;
+    gap: 48px;
+  }
+
+  .metodo__item {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .metodo__num {
+    width: 38px;
+    height: 38px;
+    border: 1px solid var(--color-accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 14px;
+    color: var(--color-accent);
+  }
+
+  .metodo__texto {
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--color-text-muted);
+  }
+
+  .galeria__title {
+    font-size: clamp(26px, 3.4vw, 42px);
+    margin-block: 18px 30px;
+    max-width: 720px;
+  }
+
+  .galeria__grid {
+    align-items: start;
+  }
+
+  .galeria__item {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .galeria__item :global(img) {
+    width: 100%;
+    height: auto;
+    object-fit: cover;
+  }
+
+  .galeria__item figcaption {
+    font-size: 14px;
+    color: var(--color-text-dim);
+  }
+
+  .tags-section__stack {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    max-width: 700px;
+  }
+
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .tags span {
+    border: 1px solid var(--color-border-strong);
+    padding: 11px 18px;
+    font-weight: 500;
+    font-size: 15px;
+    color: #c9c9c9;
+  }
+
+  .cta__stack {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    align-items: flex-start;
+    max-width: 640px;
+  }
+
+  @media (min-width: 860px) {
+    .quienes__grid {
+      grid-template-columns: 1.2fr 1fr;
+      align-items: center;
+    }
+  }
+</style>
