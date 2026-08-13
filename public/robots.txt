@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://aos-vim-web.vercel.app/sitemap.xml
+Sitemap: https://aosvim.com/sitemap-index.xml
