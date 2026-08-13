@@ -1,14 +1,17 @@
 /**
- * Endpoint serverless del formulario de diagnóstico.
+ * Punto de entrada del Worker.
  *
- * Cloudflare Pages Function: el sitio se compila con `output: 'static'`
- * (requisito del brief) y Turnstile —también requerido— es un producto de
- * Cloudflare, así que es el emparejamiento más simple sin levantar un
- * servidor propio. El dominio vive en Hostinger (solo el dominio, sin
- * hosting contratado ahí) y apunta por DNS hacia Cloudflare Pages.
+ * Esta cuenta de Cloudflare despliega con el modelo unificado de Workers
+ * (comando `wrangler deploy`), no con el clásico Cloudflare Pages
+ * (`wrangler pages deploy`) — por eso la convención de archivos de Pages
+ * Functions (`functions/api/contacto.ts`, ruteo automático por carpetas)
+ * no se ejecuta acá. En su lugar, hay un único script de Worker: sirve
+ * los archivos estáticos de dist/ (vía el binding "ASSETS") y atiende a
+ * mano la única ruta dinámica del sitio, /api/contacto.
  */
 
 interface Env {
+  ASSETS: Fetcher;
   /** KV namespace para limitar solicitudes por IP. Opcional: sin binding, no hay límite (ver aviso más abajo). */
   RATE_LIMIT?: KVNamespace;
   /** Clave secreta de Turnstile (dashboard de Cloudflare). */
@@ -45,14 +48,17 @@ function json(body: unknown, status: number): Response {
 
 function limpiar(valor: unknown, max: number): string {
   if (typeof valor !== 'string') return '';
-  // Sin saltos de línea: este valor puede terminar en el asunto del correo
-  // (ver "empresa" más abajo), y un \r\n ahí es la puerta clásica a la
-  // inyección de cabeceras de correo.
+  // Sin saltos de línea: este valor puede terminar en el asunto del correo,
+  // y un \r\n ahí es la puerta clásica a la inyección de cabeceras.
   const sinSaltos = valor.replace(/[\r\n]+/g, ' ');
   return sinSaltos.trim().slice(0, max);
 }
 
-export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
+async function manejarContacto(request: Request, env: Env): Promise<Response> {
+  if (request.method !== 'POST') {
+    return json({ ok: false, mensaje: 'Método no permitido.' }, 405);
+  }
+
   const contentType = request.headers.get('content-type') ?? '';
   if (!contentType.includes('application/json')) {
     return json({ ok: false, mensaje: 'Solicitud inválida.' }, 415);
@@ -187,6 +193,17 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     { ok: true, mensaje: 'Solicitud recibida. Te contactamos en menos de 24 horas hábiles.' },
     200,
   );
-};
+}
 
-export const onRequestGet: PagesFunction = async () => json({ ok: false, mensaje: 'Método no permitido.' }, 405);
+export default {
+  async fetch(request: Request, env: Env): Promise<Response> {
+    const url = new URL(request.url);
+
+    if (url.pathname === '/api/contacto') {
+      return manejarContacto(request, env);
+    }
+
+    // Todo lo demás: el sitio estático generado por Astro (dist/).
+    return env.ASSETS.fetch(request);
+  },
+};

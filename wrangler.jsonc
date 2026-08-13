@@ -1,12 +1,19 @@
 {
-  // Le dice a Wrangler que esto es un proyecto de Cloudflare Pages
-  // (sitio estático en dist/ + Pages Functions en functions/), no un
-  // Worker con SSR. Sin este archivo, el deploy automático detectaba el
-  // proyecto como "Worker" y trataba de instalar solo el adaptador
-  // @astrojs/cloudflare (SSR) con "astro add cloudflare" — cosa que no
-  // pedimos y que además chocó con un bug de Cloudflare (compatibility_date
-  // de "hoy" más nuevo que el que soporta el binario del runtime ese día).
+  // Este recurso de Cloudflare se creó como Worker (modelo unificado), no
+  // como proyecto de Pages: `wrangler pages project list` no lo lista, y el
+  // dashboard tiene configurado "Deploy command: npx wrangler deploy" (el
+  // comando de Workers, no `wrangler pages deploy`). `pages_build_output_dir`
+  // (usado en un intento anterior) no aplica a este tipo de recurso y el
+  // build seguía fallando con "Missing entry-point to Worker script or to
+  // assets directory". La convención de Pages Functions (`functions/`,
+  // ruteo automático por carpetas) tampoco corre aquí — por eso el sitio usa
+  // un único script de Worker (`worker/entry.ts`) que sirve dist/ vía el
+  // binding ASSETS y atiende /api/contacto a mano.
   "name": "aos-vim",
   "compatibility_date": "2026-07-01",
-  "pages_build_output_dir": "dist"
+  "main": "worker/entry.ts",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS"
+  }
 }

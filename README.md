@@ -44,41 +44,53 @@ referencia/, assets/, *.pdf, *.docx   material fuente original del cliente
   `frame-ancestors` (que `<meta>` no soporta) va aparte en `public/_headers`. Ver
   `astro.config.mjs` → `security.csp`.
 
-## Despliegue: Cloudflare Pages + dominio en Hostinger
+## Despliegue: Cloudflare Workers (no Pages) + dominio en Hostinger
 
-El dominio se compró en Hostinger, pero el hosting web del sitio es **Cloudflare Pages** (gratis,
-sin tarjeta). Hostinger solo se usa como registrador del dominio: el DNS apunta hacia Cloudflare.
+El dominio se compró en Hostinger, pero el hosting web del sitio es **Cloudflare**. Hostinger
+solo se usa como registrador del dominio: el DNS apunta hacia Cloudflare.
 
-Se pasó por dos rutas antes de llegar a esta — vale la pena dejarlo escrito para no repetir el
-mismo camino: primero se armó pensando en Cloudflare Pages (esta versión). Después se creyó que
-el hosting también iba a ser el compartido de Hostinger, y se reescribió el formulario en PHP
-nativo para eso. Finalmente se confirmó que el hosting de Hostinger no se va a contratar (no
-quieren pagarlo) — así que se volvió a esta versión, con el formulario como función de Cloudflare
-otra vez. La versión en PHP no quedó en el repo, pero está en el historial de esta conversación
-por si en algún momento cambia de nuevo.
+Se pasó por varias rutas antes de llegar a esta — vale la pena dejarlo escrito para no repetir el
+mismo camino:
 
-**Pasos:**
+1. Se armó pensando en **Cloudflare Pages** (`functions/api/contacto.ts`, convención de Pages
+   Functions).
+2. Se creyó que el hosting también iba a ser el compartido de Hostinger, y se reescribió el
+   formulario en PHP nativo para eso. Se confirmó que no se va a contratar (no quieren pagarlo) —
+   la versión en PHP no quedó en el repo.
+3. Al conectar el repo de GitHub desde el dashboard de Cloudflare, la cuenta creó el recurso como
+   **Worker** (modelo unificado), no como proyecto de Pages — `wrangler pages project list` lo
+   confirma: no existe ningún proyecto de Pages en la cuenta. El comando de deploy que el
+   dashboard tiene fijado para este recurso es `npx wrangler deploy` (el de Workers), así que la
+   convención de Pages Functions (`functions/`, ruteo automático por carpetas) **nunca se
+   ejecutó** — quedó como código muerto sin que fallara nada visible hasta el primer intento real
+   de deploy, que sí falló (`Missing entry-point to Worker script or to assets directory`).
+4. Corregido: `wrangler.jsonc` ahora declara `"main": "worker/entry.ts"` y
+   `"assets": { "directory": "./dist", "binding": "ASSETS" }` — el modelo real de Workers con
+   assets estáticos. `worker/entry.ts` (que ya existía sin comitear, escrito como plan B en la
+   sesión anterior) sirve `dist/` vía el binding `ASSETS` y atiende `/api/contacto` a mano. Se
+   borró `functions/api/contacto.ts`: es la misma lógica pero en la convención de Pages, que no
+   aplica a este recurso — mantener las dos copias es lo que generó la confusión en primer lugar.
 
-1. **Subir el código a GitHub.** Este directorio ya es un repositorio git local
-   (`git init` hecho) pero sin ningún commit todavía — falta crear el repo en GitHub y hacer el
-   primer push.
-2. **Crear una cuenta de Cloudflare** (gratis) si todavía no tienen una, y conectarla al repo de
-   GitHub desde el dashboard de Cloudflare → Workers & Pages → Create → Pages → Connect to Git.
-   Framework preset: Astro. Build command: `npm run build`. Output directory: `dist`.
-3. **Variables de entorno en Cloudflare Pages** (Settings → Environment variables):
-   - `PUBLIC_TURNSTILE_SITE_KEY` (build) y `TURNSTILE_SECRET_KEY` (runtime) — clave pública y
-     secreta del sitio que se crea en el dashboard de Cloudflare → Turnstile. Sin ellas, el
-     formulario funciona pero sin verificación antibot.
-   - `RESEND_API_KEY` y `CONTACT_FROM_EMAIL` (remitente verificado en resend.com) — sin ellas, el
-     formulario valida los datos pero no envía ningún correo (queda solo en el log).
-   - Un KV namespace enlazado como `RATE_LIMIT` (Settings → Functions → KV namespace bindings) —
-     sin él, no hay límite de solicitudes por IP.
-4. **Apuntar el dominio de Hostinger hacia Cloudflare Pages:** en Cloudflare Pages → el proyecto
-   → Custom domains → Add, con `aosvim.com`. Cloudflare va a dar instrucciones de DNS. Lo más
-   simple es mover el DNS del dominio a Cloudflare (hPanel → Dominios → aosvim.com → Nameservers,
-   cambiarlos por los que da Cloudflare) — así Cloudflare gestiona el DNS completo y todo queda
-   en un solo lugar. El dominio sigue siendo propiedad de Hostinger (el registro), solo cambia
-   quién resuelve el DNS.
+**Estado actual: desplegado y verificado.** `npx wrangler deploy` corrió con éxito desde esta
+máquina (autenticada por OAuth vía `wrangler login`) — el sitio responde en
+**https://aos-vim.michaelmera4634.workers.dev** (home 200, cabeceras de `public/_headers`
+presentes, `/api/contacto` valida y responde `ok:true` en un POST de prueba). El push a GitHub
+del fix también dispara el build automático del lado de Cloudflare (Deployments del recurso
+`aos-vim`), que hasta ahora estaba en rojo (`Latest build failed`) desde el primer intento el
+2026-08-09.
+
+**Pasos que faltan:**
+
+1. **Dominio propio (`aosvim.com`):** el sitio vive hoy en el subdominio `*.workers.dev`. Falta
+   en el dashboard de Cloudflare → el Worker `aos-vim` → pestaña Domains → Add custom domain, y
+   apuntar el DNS de Hostinger hacia Cloudflare (mover los nameservers en hPanel → Dominios →
+   aosvim.com → Nameservers, a los que dé Cloudflare). El dominio sigue siendo propiedad de
+   Hostinger (el registro), solo cambia quién resuelve el DNS.
+2. **Variables de entorno / bindings** (dashboard → el Worker → Settings → Variables and
+   Secrets / Bindings): `TURNSTILE_SECRET_KEY`, `RESEND_API_KEY`, `CONTACT_FROM_EMAIL`,
+   opcionalmente `CONTACT_TO_EMAIL`, y un KV namespace enlazado como `RATE_LIMIT`. Sin ellas el
+   formulario funciona igual (ya verificado) pero sin antibot, sin envío de correo real y sin
+   límite por IP — ver los comentarios en `worker/entry.ts` para el detalle de cada una.
 
 ## Home v2 (2026-08-09): hero en video + clientes + fundadores
 
@@ -125,7 +137,7 @@ copiado literal:
   (CLS ≈ 0.13, "necesita mejora" pero no "pobre") que no se terminó de eliminar.
 - **Encontrado y corregido en el camino:** el nombre de la empresa que escribe el usuario en el
   formulario se usaba tal cual en el asunto del correo, sin filtrar saltos de línea — eso es la
-  puerta clásica a la inyección de cabeceras de correo. `limpiar()` en `functions/api/contacto.ts`
+  puerta clásica a la inyección de cabeceras de correo. `limpiar()` en `worker/entry.ts`
   ahora los quita.
 
 ## Pendiente antes de producción (necesita datos que no vinieron en la carpeta)
@@ -136,11 +148,9 @@ copiado literal:
    Todo lo que se construyó sale de `LEEME-PRIMERO.md`, la referencia HTML, el manual de
    identidad y el portafolio de servicios. Si el brief técnico tiene requisitos adicionales o
    distintos, hay que revisar el sitio contra él.
-2. **El repositorio de GitHub y la cuenta de Cloudflare todavía no existen.** Ver "Despliegue"
-   arriba para los pasos exactos.
-3. **Variables de entorno / bindings sin configurar en Cloudflare Pages:** claves de Turnstile,
-   claves de Resend, KV namespace para el límite de solicitudes — el formulario funciona sin
-   ellas, pero sin antibot, sin envío de correo real y sin límite por IP, respectivamente.
+2. **Dominio propio y variables de entorno sin configurar.** El sitio ya está desplegado (ver
+   "Despliegue" arriba) pero en el subdominio `workers.dev`, sin `aosvim.com` apuntado todavía y
+   sin las claves de Turnstile/Resend ni el KV de rate-limit.
 4. **Analítica sin cookies (Plausible o Umami):** no se integró ninguna. Es una decisión de
    proveedor que le corresponde al cliente, no algo para elegir por cuenta propia. Al activarla,
    agregar su origen a `connect-src` (y `script-src` si carga JS) en
@@ -161,12 +171,14 @@ copiado literal:
 - Sin `<style>` ni `<script>` con contenido en línea sin hash: 0 violaciones de CSP en consola.
 - Contraste de color corregido (WCAG AA) en los grises tenues de la paleta original.
 
-## Todavía sin verificar (requiere el sitio desplegado de verdad)
+## Todavía sin verificar
 
-- El propio despliegue: nunca se subió a Cloudflare Pages de verdad (no hay cuenta creada
-  todavía), así que el formulario funcionando en producción, con Turnstile y el envío real de
-  correo, no se probó de punta a punta.
-- Calificación A en securityheaders.com y SSL Labs (depende del hosting real y HTTPS).
+- El sitio ya está desplegado de verdad (https://aos-vim.michaelmera4634.workers.dev) y el
+  formulario valida y responde correctamente, pero **sin** Turnstile ni envío real de correo
+  (faltan las claves — ver "Despliegue" arriba). El flujo completo con antibot y correo real no
+  se ha probado de punta a punta.
+- Calificación A en securityheaders.com y SSL Labs — se puede probar ya contra el subdominio
+  `workers.dev`, pero el resultado definitivo depende del dominio propio.
 - Prueba manual en Chrome, Safari, Firefox y un Android de gama media.
 - Recorrido completo por teclado en el sitio ya desplegado (se siguieron las prácticas de foco
   visible y sin trampas, pero falta el paso manual final).
